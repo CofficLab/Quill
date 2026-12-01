@@ -11,12 +11,13 @@ Quill is a conversation-first document workbench for macOS. Instead of hunting t
 
 ## Features
 
-- **Two document entries** — a Word entry and a Markdown entry share one window, one chat pane, and one agent. Switching formats switches the tools the model uses, not the workflow.
+- **Three document entries** — Word, Markdown, and Image entries share one window, one chat pane, and one agent. Switching formats switches the tools the model uses, not the workflow.
 - **Conversational editing** — the document sits on the left, the chat on the right. Word requests go through paragraph-level tools, so changes stay localized instead of rewriting the whole file.
 - **Minimal-touch DOCX engine** — Quill reads OPC/ZIP and WordprocessingML itself. Only `word/document.xml` is re-serialized; styles, numbering, images, headers, and relationships are copied byte-for-byte, so formatting survives editing.
 - **Paragraph tools with guardrails** — reads return a numbered outline; edits are scoped, backed up (15 versions kept), checked against external modifications, and written atomically.
 - **Word format support** — `.docx` and `.docm` are edited in place. `.doc` is converted to a `.docx` copy with the system `textutil` and clearly marked in the UI.
 - **Markdown reading and rewriting** — `.md`, `.markdown`, `.mdown`, `.mkd`, and `.mdx` render with GitHub-flavored Markdown (tables, task lists, Mermaid, tree-sitter highlighting); the agent reads with line numbers and rewrites the file as a whole under explicit approval.
+- **Conversational image editing** — open a photo (PNG, JPEG, HEIC, TIFF, GIF, BMP, WebP) and ask the agent to brighten it, warm it up, go monochrome, rotate, crop square, or remove the background. Edits are a non-destructive Core Image stack with undo and reset; PNG export writes to the plugin data directory.
 - **Provider-agnostic chat** — the sidebar uses the shared Lumi provider stack (OpenAI, Anthropic, DeepSeek, Zhipu, MiniMax, OpenRouter, and more).
 - **Tabs and recents** — multiple documents open at once per format, with persistent recent-file lists.
 - **Bilingual UI** — English and Simplified/Traditional Chinese.
@@ -35,6 +36,7 @@ graph TB
     DK[DocxKit<br/>DOCX engine]
     PLW[PluginDocxEditor<br/>Word editing feature]
     PLM[PluginMarkdownReader<br/>Markdown reading feature]
+    PLI[PluginImageStudio<br/>Image viewing + editing feature]
 
     APP --> FL
     HM --> FL
@@ -42,10 +44,12 @@ graph TB
     FL --> PF
     FL --> PLW
     FL --> PLM
+    FL --> PLI
     PLW --> DK
     K --> PF
     K --> PLW
     K --> PLM
+    K --> PLI
 ```
 
 - **QuillApp** hosts the main window and settings window; `QuillHostManifest` declares the brand identity, storage theme directories, and the plugin catalog.
@@ -66,6 +70,16 @@ graph TB
   | --- | --- | --- |
   | `read_markdown_document` | safe | Return the file with line numbers, for precise edits |
   | `replace_markdown_document` | high | Replace the whole file after explicit approval, backing up the previous version |
+
+- **PluginImageStudio** contributes the Image entry, its recents sidebar, the canvas workspace, and six agent tools:
+
+  | Tool | Risk | Purpose |
+  | --- | --- | --- |
+  | `get_image_state` | safe | Return file name, dimensions, edit stack, and average color |
+  | `edit_image` | low | Apply ordered Core Image adjustments (brightness, contrast, saturation, vibrance, exposure, temperature, rotate, square crop, monochrome, sepia, invert) |
+  | `remove_background` | low | Detect the subject with Vision and clear the background |
+  | `undo_edit` / `reset_image` | low | Step back one edit, or restore the original |
+  | `export_image` | low | Flatten the stack and write a PNG into the plugin data directory |
 
 ### Editing flow
 

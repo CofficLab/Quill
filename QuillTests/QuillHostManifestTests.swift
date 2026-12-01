@@ -1,10 +1,11 @@
 import PluginDocxEditor
+import PluginImageStudio
 import PluginMarkdownReader
 import ProviderToolManager
 import XCTest
 @testable import Quill
 
-/// 清单层测试：确认宿主挂载 Word 与 Markdown 两个文档入口，且数据库插件已彻底移除。
+/// 清单层测试：确认宿主挂载 Word、Markdown 与图片三个文档入口，且数据库插件已彻底移除。
 @MainActor
 final class QuillHostManifestTests: XCTestCase {
 
@@ -22,6 +23,14 @@ final class QuillHostManifestTests: XCTestCase {
         XCTAssertNotNil(reader, "Quill 必须挂载 Markdown 阅读插件")
         XCTAssertEqual(reader?.metadata.name, "Markdown")
         XCTAssertEqual(reader?.metadata.policy, .alwaysOn)
+    }
+
+    func testImageStudioPluginIsRegisteredAndAlwaysOn() {
+        let plugins = QuillHostManifest.makePlugins()
+        let studio = plugins.first { $0.id == "com.coffic.quill.plugin.image-studio" }
+        XCTAssertNotNil(studio, "Quill 必须挂载图片工作区插件")
+        XCTAssertEqual(studio?.metadata.name, "Image Studio")
+        XCTAssertEqual(studio?.metadata.policy, .alwaysOn)
     }
 
     func testDatabasePluginIsGone() {
@@ -44,6 +53,11 @@ final class QuillHostManifestTests: XCTestCase {
             MarkdownReaderPlugin.supportedFileExtensions,
             Set(["md", "markdown", "mdown", "mkd", "mdx"])
         )
+    }
+
+    func testImageStudioClaimsImageExtensions() {
+        let extensions = Set(ImageStudioPlugin.supportedFileExtensions)
+        XCTAssertTrue(extensions.isSuperset(of: ["png", "jpg", "jpeg", "heic", "tiff"]))
     }
 
     func testEditorHostRemainsAlwaysOn() {
@@ -118,6 +132,31 @@ final class DocxAgentToolTests: QuillKernelTestCase {
         XCTAssertEqual(
             toolNames,
             ["read_markdown_document", "replace_markdown_document"]
+        )
+    }
+
+    func testImageToolsAreRegistered() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+
+        let state = try XCTUnwrap(toolManager.tool(named: "get_image_state"))
+        XCTAssertEqual(state.permissionRiskLevel(arguments: [:]), .safe)
+        XCTAssertEqual(state.executionCapability, .parallelReadOnly)
+
+        let edit = try XCTUnwrap(toolManager.tool(named: "edit_image"))
+        XCTAssertEqual(edit.permissionRiskLevel(arguments: [:]), .low)
+        XCTAssertEqual(edit.executionCapability, .serialSideEffect)
+    }
+
+    func testImageToolsBelongToStudioPlugin() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+        let groups = toolManager.toolsGroupedByPlugin()
+        let studioGroup = groups.first { $0.pluginID == "com.coffic.quill.plugin.image-studio" }
+        let toolNames = studioGroup?.tools.map(\.name).sorted() ?? []
+        XCTAssertEqual(
+            toolNames,
+            ["edit_image", "export_image", "get_image_state", "remove_background", "reset_image", "undo_edit"]
         )
     }
 }

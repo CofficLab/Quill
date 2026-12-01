@@ -53,6 +53,7 @@ import PluginSkill
 import PluginThemeManager
 import PluginThemePack
 import PluginDocxEditor
+import PluginImageStudio
 import PluginMarkdownReader
 import PluginToolActivity
 import QuillPluginRootView
@@ -240,9 +241,10 @@ enum QuillHostManifest {
                 )
             ),
             DedicatedAlwaysOnPlugin(CodeEditorHostPlugin()),
-            // Word 编辑器是 Quill 的默认业务入口；Markdown 阅读器是并列的第二个文档入口。
+            // Word 编辑器是 Quill 的默认业务入口；Markdown 与图片是并列的另外两个入口。
             DedicatedAlwaysOnPlugin(DocxEditorPlugin()),
             DedicatedAlwaysOnPlugin(MarkdownReaderPlugin()),
+            DedicatedAlwaysOnPlugin(ImageStudioPlugin()),
         ]
     }
 

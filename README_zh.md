@@ -11,12 +11,13 @@ Quill 是一个「对话优先」的 macOS 文档工作台。用户不需要学�
 
 ## 功能
 
-- **两个文档入口** — Word 入口与 Markdown 入口共用一个窗口、一个对话栏、一个 Agent。切换格式切换的是模型可用的工具，而不是使用方式。
+- **三个文档入口** — Word、Markdown 与图片入口共用一个窗口、一个对话栏、一个 Agent。切换格式切换的是模型可用的工具，而不是使用方式。
 - **对话式编辑** — 左边文档、右边对话。Word 的请求落到一小组「段落级」Agent 工具上，改动是局部的，而不是整篇重写。
 - **最小改动 DOCX 引擎** — 自己解析 OPC/ZIP 与 WordprocessingML，只重新序列化 `word/document.xml`；样式、编号、图片、页眉页脚、关系文件按原压缩字节拷贝，格式因此不会被破坏。
 - **有护栏的段落工具** — 读取返回带编号的大纲；写入是段落级的，自动备份（保留 15 份）、校验外部改动、原子写回。
 - **Word 格式支持** — `.docx` / `.docm` 原地编辑；`.doc` 用系统 `textutil` 转换成 `.docx` 副本再编辑，界面会明确标注。
 - **Markdown 阅读与改写** — `.md` / `.markdown` / `.mdown` / `.mkd` / `.mdx` 以 GitHub 风格渲染（表格、任务列表、Mermaid、tree-sitter 高亮）；Agent 以行号读取，经用户显式确认后整篇写回。
+- **对话式修图** — 打开照片（PNG、JPEG、HEIC、TIFF、GIF、BMP、WebP），直接对右侧助手说「调亮一点」「暖一点」「转黑白」「去掉背景」。编辑是非破坏性的 Core Image 栈，支持撤销与还原；导出时压平为 PNG 写入插件数据目录。
 - **与供应商无关的对话** — 右侧对话复用 Lumi 的 Provider 体系（OpenAI、Anthropic、DeepSeek、智谱、MiniMax、OpenRouter 等）。
 - **多标签与最近打开** — 每种格式可同时打开多篇文档，最近列表持久保存。
 - **中英双语界面** — 简体、繁体与英文。
@@ -35,6 +36,7 @@ graph TB
     DK[DocxKit<br/>DOCX engine]
     PLW[PluginDocxEditor<br/>Word editing feature]
     PLM[PluginMarkdownReader<br/>Markdown reading feature]
+    PLI[PluginImageStudio<br/>Image viewing + editing feature]
 
     APP --> FL
     HM --> FL
@@ -42,10 +44,12 @@ graph TB
     FL --> PF
     FL --> PLW
     FL --> PLM
+    FL --> PLI
     PLW --> DK
     K --> PF
     K --> PLW
     K --> PLM
+    K --> PLI
 ```
 
 - **QuillApp** 承载主窗口与设置窗口；`QuillHostManifest` 声明品牌身份、存储/主题目录与插件目录。
@@ -66,6 +70,16 @@ graph TB
   | --- | --- | --- |
   | `read_markdown_document` | safe | 返回带行号的全文，便于精确定位 |
   | `replace_markdown_document` | high | 用户显式确认后整篇写回，并备份上一版 |
+
+- **PluginImageStudio** 贡献图片入口、最近文件侧栏、画布工作区与六个 Agent 工具：
+
+  | 工具 | 风险 | 用途 |
+  | --- | --- | --- |
+  | `get_image_state` | safe | 返回文件名、尺寸、编辑栈与平均颜色 |
+  | `edit_image` | low | 按顺序应用 Core Image 调整（亮度、对比度、饱和度、自然饱和度、曝光、色温、旋转、方形裁剪、黑白、复古、反色） |
+  | `remove_background` | low | 用 Vision 识别主体并去除背景 |
+  | `undo_edit` / `reset_image` | low | 撤销一步，或还原原图 |
+  | `export_image` | low | 压平编辑栈并把 PNG 写入插件数据目录 |
 
 ### 编辑流程
 
