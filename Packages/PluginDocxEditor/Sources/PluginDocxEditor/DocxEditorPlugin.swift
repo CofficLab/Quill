@@ -38,6 +38,7 @@ public final class DocxEditorPlugin: SuperPlugin {
         "replace_paragraph_text",
         "insert_paragraph_after",
         "delete_paragraph",
+        "export_word_pdf",
     ]
 
     private var model: DocxEditorModel?
@@ -119,6 +120,7 @@ public final class DocxEditorPlugin: SuperPlugin {
             toolManager.add(DocxReplaceParagraphTool(access: access), pluginID: id)
             toolManager.add(DocxInsertParagraphTool(access: access), pluginID: id)
             toolManager.add(DocxDeleteParagraphTool(access: access), pluginID: id)
+            toolManager.add(DocxExportPdfTool(access: access), pluginID: id)
         }
 
         kernel.resolveProvider((any AgentRuleProviding).self)?

@@ -110,6 +110,13 @@ public struct DocxWorkspaceView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {
+                model.exportActiveDocumentAsPDF()
+            } label: {
+                Image(systemName: "square.and.arrow.down")
+            }
+            .buttonStyle(.borderless)
+            .help("导出为 PDF")
+            Button {
                 model.reloadActiveDocument()
             } label: {
                 Image(systemName: "arrow.clockwise")

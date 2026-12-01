@@ -54,6 +54,7 @@ import PluginThemeManager
 import PluginThemePack
 import PluginDocxEditor
 import PluginImageStudio
+import PluginDocumentFormats
 import PluginMarkdownReader
 import PluginToolActivity
 import QuillPluginRootView
@@ -244,6 +245,12 @@ enum QuillHostManifest {
             // Word 编辑器是 Quill 的默认业务入口；Markdown 与图片是并列的另外两个入口。
             DedicatedAlwaysOnPlugin(DocxEditorPlugin()),
             DedicatedAlwaysOnPlugin(MarkdownReaderPlugin()),
+            // 轻量格式入口：纯文本 / ODT / HTML / RTF 写读合一，PDF 只读。
+            DedicatedAlwaysOnPlugin(FormatPlugin(kind: .plainText)),
+            DedicatedAlwaysOnPlugin(FormatPlugin(kind: .odt)),
+            DedicatedAlwaysOnPlugin(FormatPlugin(kind: .html)),
+            DedicatedAlwaysOnPlugin(FormatPlugin(kind: .rtf)),
+            DedicatedAlwaysOnPlugin(PdfReaderPlugin()),
             DedicatedAlwaysOnPlugin(ImageStudioPlugin()),
         ]
     }

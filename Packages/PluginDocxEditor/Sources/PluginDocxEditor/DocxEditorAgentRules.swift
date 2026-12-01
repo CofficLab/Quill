@@ -24,6 +24,8 @@ struct DocxEditorAgentRules: AgentRuleContributing {
                 - 删除段落会连同其样式一起移除；只想清空内容时用 replace_paragraph_text 并传空字符串。
                 - 文档提示开启修订模式时，提醒用户 Word 会把这些修改记录为修订。
                 - 如果工具返回「文件在编辑器之外被修改过」，停下来让用户先重新载入，不要强行覆盖。
+                - 用户要把当前文档另存为 PDF 时，调用 export_word_pdf；会弹出系统保存面板，
+                  导出的是 macOS 渲染的近似版式，复杂版式与 Word 可能略有差异。
                 - 用户打开的是 Markdown 文件时，上述工具不适用，改用 read_markdown_document 与 replace_markdown_document。
                 """
             ),

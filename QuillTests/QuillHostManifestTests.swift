@@ -1,4 +1,5 @@
 import PluginDocxEditor
+import PluginDocumentFormats
 import PluginImageStudio
 import PluginMarkdownReader
 import ProviderToolManager
@@ -33,6 +34,31 @@ final class QuillHostManifestTests: XCTestCase {
         XCTAssertEqual(studio?.metadata.policy, .alwaysOn)
     }
 
+    func testLightweightFormatPluginsAreRegisteredAndAlwaysOn() {
+        let plugins = QuillHostManifest.makePlugins()
+        let expected = [
+            ("plainText", "Text"),
+            ("odt", "ODT"),
+            ("html", "HTML"),
+            ("rtf", "RTF"),
+        ]
+        for (raw, name) in expected {
+            let id = "com.coffic.quill.plugin.format.\(raw)"
+            let plugin = plugins.first { $0.id == id }
+            XCTAssertNotNil(plugin, "Quill 必须挂载 \(name) 格式插件")
+            XCTAssertEqual(plugin?.metadata.name, name)
+            XCTAssertEqual(plugin?.metadata.policy, .alwaysOn)
+        }
+    }
+
+    func testPdfReaderPluginIsRegisteredAndAlwaysOn() {
+        let plugins = QuillHostManifest.makePlugins()
+        let pdf = plugins.first { $0.id == "com.coffic.quill.plugin.pdf-reader" }
+        XCTAssertNotNil(pdf, "Quill 必须挂载 PDF 只读插件")
+        XCTAssertEqual(pdf?.metadata.name, "PDF")
+        XCTAssertEqual(pdf?.metadata.policy, .alwaysOn)
+    }
+
     func testDatabasePluginIsGone() {
         let ids = QuillHostManifest.makePlugins().map(\.id)
         XCTAssertFalse(
@@ -58,6 +84,26 @@ final class QuillHostManifestTests: XCTestCase {
     func testImageStudioClaimsImageExtensions() {
         let extensions = Set(ImageStudioPlugin.supportedFileExtensions)
         XCTAssertTrue(extensions.isSuperset(of: ["png", "jpg", "jpeg", "heic", "tiff"]))
+    }
+
+    func testFormatPluginsClaimExpectedExtensions() {
+        XCTAssertEqual(
+            FormatPlugin.supportedFileExtensionsForPlainText,
+            Set(["txt", "tex", "srt", "vtt"])
+        )
+        XCTAssertEqual(
+            FormatPlugin.supportedFileExtensionsForODT,
+            Set(["odt", "fodt"])
+        )
+        XCTAssertEqual(
+            FormatPlugin.supportedFileExtensionsForHTML,
+            Set(["html", "htm"])
+        )
+        XCTAssertEqual(
+            FormatPlugin.supportedFileExtensionsForRTF,
+            Set(["rtf"])
+        )
+        XCTAssertEqual(PdfReaderPlugin.supportedFileExtensions, Set(["pdf"]))
     }
 
     func testEditorHostRemainsAlwaysOn() {
@@ -94,6 +140,15 @@ final class DocxAgentToolTests: QuillKernelTestCase {
         XCTAssertEqual(replace.executionCapability, .serialSideEffect)
     }
 
+    func testWordPdfExportToolIsRegistered() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+        let export = try XCTUnwrap(toolManager.tool(named: "export_word_pdf"))
+        XCTAssertEqual(export.permissionRiskLevel(arguments: [:]), .medium)
+        XCTAssertFalse(export.requiresExplicitApproval(arguments: [:]), "保存位置由系统面板选择")
+        XCTAssertEqual(export.executionCapability, .serialSideEffect)
+    }
+
     func testMarkdownToolsAreRegistered() async throws {
         let kernel = try await makeKernel()
         let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
@@ -119,7 +174,13 @@ final class DocxAgentToolTests: QuillKernelTestCase {
         let toolNames = editorGroup?.tools.map(\.name).sorted() ?? []
         XCTAssertEqual(
             toolNames,
-            ["delete_paragraph", "insert_paragraph_after", "read_word_document", "replace_paragraph_text"]
+            [
+                "delete_paragraph",
+                "export_word_pdf",
+                "insert_paragraph_after",
+                "read_word_document",
+                "replace_paragraph_text",
+            ]
         )
     }
 
@@ -146,6 +207,78 @@ final class DocxAgentToolTests: QuillKernelTestCase {
         let edit = try XCTUnwrap(toolManager.tool(named: "edit_image"))
         XCTAssertEqual(edit.permissionRiskLevel(arguments: [:]), .low)
         XCTAssertEqual(edit.executionCapability, .serialSideEffect)
+    }
+
+    func testPlainTextToolsAreRegistered() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+
+        let read = try XCTUnwrap(toolManager.tool(named: "read_text_document"))
+        XCTAssertEqual(read.permissionRiskLevel(arguments: [:]), .safe)
+        XCTAssertEqual(read.executionCapability, .parallelReadOnly)
+
+        let replace = try XCTUnwrap(toolManager.tool(named: "replace_text_document"))
+        XCTAssertEqual(replace.permissionRiskLevel(arguments: [:]), .high)
+        XCTAssertTrue(replace.requiresExplicitApproval(arguments: [:]))
+        XCTAssertEqual(replace.executionCapability, .serialSideEffect)
+    }
+
+    func testBlockFormatToolsAreRegistered() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+
+        let pairs = [
+            ("read_odt_document", "replace_odt_paragraph"),
+            ("read_html_document", "replace_html_block"),
+            ("read_rtf_document", "replace_rtf_paragraph"),
+        ]
+        for (readName, replaceName) in pairs {
+            let read = try XCTUnwrap(toolManager.tool(named: readName), readName)
+            XCTAssertEqual(read.permissionRiskLevel(arguments: [:]), .safe)
+            XCTAssertEqual(read.executionCapability, .parallelReadOnly)
+
+            let replace = try XCTUnwrap(toolManager.tool(named: replaceName), replaceName)
+            XCTAssertEqual(replace.permissionRiskLevel(arguments: [:]), .medium, replaceName)
+            XCTAssertFalse(replace.requiresExplicitApproval(arguments: [:]), replaceName)
+            XCTAssertEqual(replace.executionCapability, .serialSideEffect)
+        }
+    }
+
+    func testPdfReadToolIsRegistered() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+        let read = try XCTUnwrap(toolManager.tool(named: "read_pdf_document"))
+        XCTAssertEqual(read.permissionRiskLevel(arguments: [:]), .safe)
+        XCTAssertEqual(read.executionCapability, .parallelReadOnly)
+    }
+
+    func testFormatToolsBelongToTheirPlugins() async throws {
+        let kernel = try await makeKernel()
+        let toolManager = try XCTUnwrap(kernel.resolveProvider((any ToolManagerProviding).self))
+        let groups = toolManager.toolsGroupedByPlugin()
+        func names(_ pluginID: String) -> [String] {
+            groups.first { $0.pluginID == pluginID }?.tools.map(\.name).sorted() ?? []
+        }
+        XCTAssertEqual(
+            names("com.coffic.quill.plugin.format.plainText"),
+            ["read_text_document", "replace_text_document"]
+        )
+        XCTAssertEqual(
+            names("com.coffic.quill.plugin.format.odt"),
+            ["read_odt_document", "replace_odt_paragraph"]
+        )
+        XCTAssertEqual(
+            names("com.coffic.quill.plugin.format.html"),
+            ["read_html_document", "replace_html_block"]
+        )
+        XCTAssertEqual(
+            names("com.coffic.quill.plugin.format.rtf"),
+            ["read_rtf_document", "replace_rtf_paragraph"]
+        )
+        XCTAssertEqual(
+            names("com.coffic.quill.plugin.pdf-reader"),
+            ["read_pdf_document"]
+        )
     }
 
     func testImageToolsBelongToStudioPlugin() async throws {

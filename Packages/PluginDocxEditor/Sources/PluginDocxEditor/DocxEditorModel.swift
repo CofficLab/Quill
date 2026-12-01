@@ -1,5 +1,7 @@
+import AppKit
 import DocxKit
 import Foundation
+import UniformTypeIdentifiers
 
 /// 编辑器的文档模型：打开中的文档、当前文档与最近打开列表。
 ///
@@ -141,6 +143,23 @@ public final class DocxEditorModel: ObservableObject {
     public func reloadActiveDocument() -> Bool {
         guard let id = activeDocumentID else { return false }
         return reload(url: id)
+    }
+
+    /// 把当前文档另存为 PDF（系统保存面板选位置，取消即中止）。
+    public func exportActiveDocumentAsPDF() {
+        guard let document = activeDocument else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.pdf]
+        panel.nameFieldStringValue = document.title + ".pdf"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let attributed = try WordPdfExporter.attributedDocument(at: document.url)
+            try WordPdfExporter.write(attributed, to: url)
+            lastErrorMessage = nil
+        } catch {
+            lastErrorMessage = "导出 PDF 失败：\(error.localizedDescription)"
+        }
     }
 
     // MARK: - Loading

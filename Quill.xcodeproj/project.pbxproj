@@ -35,6 +35,8 @@
 		FBC66CD157C2A468F4FCC7A3 /* ProviderAgentLoop in Frameworks */ = {isa = PBXBuildFile; productRef = BCA261E159CB4883767972F3 /* ProviderAgentLoop */; };
 
 		3E7B1C4A5D6E7F8091A2B305 /* PluginDocxEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */; };
+		3E7B1C4A5D6E7F8091A2B505 /* PluginDocumentFormats in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B504 /* PluginDocumentFormats */; };
+		3E7B1C4A5D6E7F8091A2B501 /* PluginDocumentFormats in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B504 /* PluginDocumentFormats */; };
 		3E7B1C4A5D6E7F8091A2B301 /* PluginDocxEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */; };
 		3E7B1C4A5D6E7F8091A2B405 /* PluginMarkdownReader in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */; };
 		9A1B2C3D4E5F60718293A401 /* PluginImageStudio in Frameworks */ = {isa = PBXBuildFile; productRef = 9A1B2C3D4E5F60718293A405 /* PluginImageStudio */; };
@@ -235,6 +237,7 @@
 
 /* Begin PBXFileReference section */
 		3E7B1C4A5D6E7F8091A2B302 /* PluginDocxEditor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocxEditor; path = Packages/PluginDocxEditor; sourceTree = SOURCE_ROOT; };
+		3E7B1C4A5D6E7F8091A2B502 /* PluginDocumentFormats */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocumentFormats; path = Packages/PluginDocumentFormats; sourceTree = SOURCE_ROOT; };
 		3E7B1C4A5D6E7F8091A2B402 /* PluginMarkdownReader */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginMarkdownReader; path = Packages/PluginMarkdownReader; sourceTree = SOURCE_ROOT; };
 		9A1B2C3D4E5F60718293A403 /* PluginImageStudio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginImageStudio; path = Packages/PluginImageStudio; sourceTree = SOURCE_ROOT; };
 		00354EB27EE4AC34C94391A1 /* QuillApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillApp.swift; sourceTree = "<group>"; };
@@ -267,6 +270,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E7B1C4A5D6E7F8091A2B305 /* PluginDocxEditor in Frameworks */,
+				3E7B1C4A5D6E7F8091A2B505 /* PluginDocumentFormats in Frameworks */,
 				3E7B1C4A5D6E7F8091A2B405 /* PluginMarkdownReader in Frameworks */,
 				9A1B2C3D4E5F60718293A401 /* PluginImageStudio in Frameworks */,
 				ABB9006BECA3939C1BD18264 /* LumiFactory in Frameworks */,
@@ -387,6 +391,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E7B1C4A5D6E7F8091A2B301 /* PluginDocxEditor in Frameworks */,
+				3E7B1C4A5D6E7F8091A2B501 /* PluginDocumentFormats in Frameworks */,
 				3E7B1C4A5D6E7F8091A2B406 /* PluginMarkdownReader in Frameworks */,
 				9A1B2C3D4E5F60718293A402 /* PluginImageStudio in Frameworks */,
 				CFA83C4ABCD05C980A78A1B1 /* LumiFactory in Frameworks */,
@@ -544,6 +549,7 @@
 				56B4D15D87DC567863A80F43 /* PluginCodeEditorHost */,
 				467A6EE6826B8FC18FA16B5B /* PluginRootView */,
 				3E7B1C4A5D6E7F8091A2B302 /* PluginDocxEditor */,
+				3E7B1C4A5D6E7F8091A2B502 /* PluginDocumentFormats */,
 				3E7B1C4A5D6E7F8091A2B402 /* PluginMarkdownReader */,
 				9A1B2C3D4E5F60718293A403 /* PluginImageStudio */,
 				3014753AD2DD0350A4D19D34 /* ProviderExternalFile */,
@@ -624,6 +630,7 @@
 			packageProductDependencies = (
 				077EE8393DD30BE1840AF02E /* LumiFactory */,
 				3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */,
+				3E7B1C4A5D6E7F8091A2B504 /* PluginDocumentFormats */,
 				3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */,
 				9A1B2C3D4E5F60718293A405 /* PluginImageStudio */,
 				82EBE519F0597E53C6FF4C59 /* PluginSettingView */,
@@ -752,6 +759,7 @@
 			name = Quill;
 			packageProductDependencies = (
 				3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */,
+				3E7B1C4A5D6E7F8091A2B504 /* PluginDocumentFormats */,
 				3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */,
 				9A1B2C3D4E5F60718293A405 /* PluginImageStudio */,
 				AAA42F4E2ED0ED3C2F8BB072 /* LumiFactory */,
@@ -904,6 +912,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				3E7B1C4A5D6E7F8091A2B303 /* XCLocalSwiftPackageReference "Packages/PluginDocxEditor" */,
+				3E7B1C4A5D6E7F8091A2B503 /* XCLocalSwiftPackageReference "Packages/PluginDocumentFormats" */,
 				3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/PluginMarkdownReader" */,
 				9A1B2C3D4E5F60718293A404 /* XCLocalSwiftPackageReference "Packages/PluginImageStudio" */,
 				5799523B16BC9C2F30428281 /* XCRemoteSwiftPackageReference "LumiChat" */,
@@ -1430,6 +1439,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/PluginDocxEditor;
 		};
+		3E7B1C4A5D6E7F8091A2B503 /* XCLocalSwiftPackageReference "Packages/PluginDocumentFormats" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PluginDocumentFormats;
+		};
 		3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/PluginMarkdownReader" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/PluginMarkdownReader;
@@ -1847,6 +1860,10 @@
 		3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PluginDocxEditor;
+		};
+		3E7B1C4A5D6E7F8091A2B504 /* PluginDocumentFormats */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PluginDocumentFormats;
 		};
 		3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */ = {
 			isa = XCSwiftPackageProductDependency;

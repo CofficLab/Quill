@@ -1,6 +1,6 @@
 # Quill
 
-Quill is a conversation-first document workbench for macOS. Instead of hunting through menus and ribbons, you tell the LLM what you want — "tighten the second paragraph", "add a summary at the top", "proofread this article" — and the agent works on the document you have open: Word files are edited paragraph by paragraph, Markdown files are read with GitHub-flavored rendering and rewritten as a whole. Every write is backed up before it lands.
+Quill is a conversation-first document workbench for macOS. Instead of hunting through menus and ribbons, you tell the LLM what you want — "tighten the second paragraph", "add a summary at the top", "proofread this article" — and the agent works on the document you have open: Word files are edited paragraph by paragraph, Markdown files are read with GitHub-flavored rendering and rewritten as a whole, and plain-text, ODT, HTML, and RTF files are edited block by block. Every write is backed up before it lands.
 
 📖 English | [中文版](README_zh.md)
 
@@ -11,11 +11,13 @@ Quill is a conversation-first document workbench for macOS. Instead of hunting t
 
 ## Features
 
-- **Three document entries** — Word, Markdown, and Image entries share one window, one chat pane, and one agent. Switching formats switches the tools the model uses, not the workflow.
+- **Eight document entries** — Word, Markdown, Text, ODT, HTML, RTF, PDF, and Image share one window, one chat pane, and one agent. Switching formats switches the tools the model uses, not the workflow.
 - **Conversational editing** — the document sits on the left, the chat on the right. Word requests go through paragraph-level tools, so changes stay localized instead of rewriting the whole file.
 - **Minimal-touch DOCX engine** — Quill reads OPC/ZIP and WordprocessingML itself. Only `word/document.xml` is re-serialized; styles, numbering, images, headers, and relationships are copied byte-for-byte, so formatting survives editing.
 - **Paragraph tools with guardrails** — reads return a numbered outline; edits are scoped, backed up (15 versions kept), checked against external modifications, and written atomically.
 - **Word format support** — `.docx` and `.docm` are edited in place. `.doc` is converted to a `.docx` copy with the system `textutil` and clearly marked in the UI.
+- **Lightweight formats on the same rails** — `.txt` / `.tex` / `.srt` / `.vtt` are edited line by line; `.odt` / `.fodt` paragraphs and headings are rewritten inside `content.xml`; `.html` blocks (headings, paragraphs, list items, table cells) are edited through the DOM; `.rtf` paragraphs are replaced while control words and the font table stay untouched. Every write is backed up first.
+- **PDF is read-only** — `.pdf` opens in a PDFKit viewer, and the agent can read page text for summaries and questions. Word documents can be exported to PDF from the workspace header or with the `export_word_pdf` tool.
 - **Markdown reading and rewriting** — `.md`, `.markdown`, `.mdown`, `.mkd`, and `.mdx` render with GitHub-flavored Markdown (tables, task lists, Mermaid, tree-sitter highlighting); the agent reads with line numbers and rewrites the file as a whole under explicit approval.
 - **Conversational image editing** — open a photo (PNG, JPEG, HEIC, TIFF, GIF, BMP, WebP) and ask the agent to brighten it, warm it up, go monochrome, rotate, crop square, or remove the background. Edits are a non-destructive Core Image stack with undo and reset; PNG export writes to the plugin data directory.
 - **Provider-agnostic chat** — the sidebar uses the shared Lumi provider stack (OpenAI, Anthropic, DeepSeek, Zhipu, MiniMax, OpenRouter, and more).
@@ -37,6 +39,8 @@ graph TB
     PLW[PluginDocxEditor<br/>Word editing feature]
     PLM[PluginMarkdownReader<br/>Markdown reading feature]
     PLI[PluginImageStudio<br/>Image viewing + editing feature]
+    PLF[PluginDocumentFormats<br/>Text / ODT / HTML / RTF / PDF feature]
+    OK[OdtKit<br/>ODT + flat ODF engine]
 
     APP --> FL
     HM --> FL
@@ -45,11 +49,14 @@ graph TB
     FL --> PLW
     FL --> PLM
     FL --> PLI
+    FL --> PLF
+    PLF --> OK
     PLW --> DK
     K --> PF
     K --> PLW
     K --> PLM
     K --> PLI
+    K --> PLF
 ```
 
 - **QuillApp** hosts the main window and settings window; `QuillHostManifest` declares the brand identity, storage theme directories, and the plugin catalog.
@@ -63,6 +70,16 @@ graph TB
   | `replace_paragraph_text` | medium | Replace one paragraph's text, keeping its style and formatting |
   | `insert_paragraph_after` | medium | Insert a paragraph after an index (`0` = document start), optional style id |
   | `delete_paragraph` | medium | Delete one paragraph; the last paragraph and cell-ending paragraphs are protected |
+  | `export_word_pdf` | medium | Save the open document as a PDF through the system save panel (approximate macOS rendering) |
+
+- **PluginDocumentFormats** contributes the Text, ODT, HTML, and RTF entries, their sidebars and previews, the PDF reader entry, and two tools per writable format:
+
+  | Tool | Risk | Purpose |
+  | --- | --- | --- |
+  | `read_text_document` / `read_odt_document` / `read_html_document` / `read_rtf_document` | safe | Read the open document as numbered lines or numbered blocks |
+  | `replace_text_document` | high | Replace the whole text file after explicit approval, backing up the previous version |
+  | `replace_odt_paragraph` / `replace_html_block` / `replace_rtf_paragraph` | medium | Rewrite one paragraph or block, keeping surrounding structure and formatting |
+  | `read_pdf_document` | safe | Read PDF page text for summaries and questions (PDF is read-only) |
 
 - **PluginMarkdownReader** contributes the Markdown entry, its sidebar, the rendered workspace, and two file-level tools:
 
@@ -135,11 +152,13 @@ Package tests:
 ```bash
 swift test --package-path Packages/DocxKit
 swift test --package-path Packages/PluginDocxEditor
+swift test --package-path Packages/OdtKit
+swift test --package-path Packages/PluginDocumentFormats
 ```
 
 ## Scope and boundaries
 
-For Word documents Quill deliberately edits text, not layout. Paragraph styles, numbering, fonts, images, headers, and footers are preserved because the engine never touches their parts, but the agent cannot create tables, insert images, or change page layout. For Markdown, editing is a whole-file rewrite: formatting is preserved because the model rewrites text you can see, and the previous version is backed up every time. Use Word or Pages for Word layout work.
+For Word documents Quill deliberately edits text, not layout. Paragraph styles, numbering, fonts, images, headers, and footers are preserved because the engine never touches their parts, but the agent cannot create tables, insert images, or change page layout. For Markdown, editing is a whole-file rewrite: formatting is preserved because the model rewrites text you can see, and the previous version is backed up every time. For ODT, HTML, and RTF the engine is likewise minimal-touch: a replaced paragraph or block keeps its paragraph-level style but loses inline emphasis, and ODT files are rewritten as ZIP archives with only `content.xml` changed. PDF is read-only by design. Use Word, Pages, or LibreOffice for layout work.
 
 ## Contributing
 
