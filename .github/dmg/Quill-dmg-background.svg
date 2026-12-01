@@ -25,7 +25,7 @@
   </g>
 
   <g transform="translate(82 72)">
-    <text x="0" y="62" fill="#24313D" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="48" font-weight="700">A calmer workspace for data.</text>
-    <text x="2" y="100" fill="#5F7183" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="22">Move Folio to Applications to get started.</text>
+    <text x="0" y="62" fill="#24313D" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="48" font-weight="700">A calmer workspace for documents.</text>
+    <text x="2" y="100" fill="#5F7183" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="22">Move Quill to Applications to get started.</text>
   </g>
 </svg>

@@ -6,7 +6,7 @@ import KitAgentTool
 ///
 /// 段落编号就是后续编辑工具的 `index`，从 1 开始；修改前必须先读。
 struct DocxReadDocumentTool: SuperAgentTool, @unchecked Sendable {
-    let name = "read_document"
+    let name = "read_word_document"
 
     private let access: DocxDocumentAccess
 
@@ -168,17 +168,17 @@ struct DocxReplaceParagraphTool: SuperAgentTool, @unchecked Sendable {
             return """
             替换当前 Word 文档中某一段落的文字，段落自身的样式、缩进、编号保持不变。
 
-            - index 是 read_document 返回的段落编号（从 1 开始）。
+            - index 是 read_word_document 返回的段落编号（从 1 开始）。
             - text 是该段落的新全文；传空字符串会清空文字但保留段落。
             - 需要换行时在 text 里使用 \\n。
             - 只改文字，不要指望它调整样式；改结构请用 insert_paragraph_after / delete_paragraph。
-            - 修改前先 read_document；写入前宿主会自动备份。
+            - 修改前先 read_word_document；写入前宿主会自动备份。
             """
         case .english:
             return """
             Replace the text of one paragraph in the open Word document; paragraph formatting is preserved.
 
-            - index: 1-based paragraph number returned by read_document.
+            - index: 1-based paragraph number returned by read_word_document.
             - text: the new full text of the paragraph (empty string clears the text, keeps the paragraph).
             - Use \\n inside text for line breaks.
             - Read the document first; the host backs up the file before writing.
@@ -193,8 +193,8 @@ struct DocxReplaceParagraphTool: SuperAgentTool, @unchecked Sendable {
                 "index": [
                     "type": "integer",
                     "description": language == .chinese
-                        ? "段落编号，从 1 开始（read_document 返回值）"
-                        : "1-based paragraph number from read_document",
+                        ? "段落编号，从 1 开始（read_word_document 返回值）"
+                        : "1-based paragraph number from read_word_document",
                     "minimum": 1,
                 ],
                 "text": [
@@ -264,7 +264,7 @@ struct DocxInsertParagraphTool: SuperAgentTool, @unchecked Sendable {
             - text：新段落的文字，可用 \\n 换行。
             - style_id（可选）：新段落使用的 Word 样式 ID，例如 Heading1、Heading2、ListBullet；
               省略或传空字符串表示正文。样式需已在文档中定义。
-            - 插入后后续段落编号会整体后移，再次编辑前先 read_document。
+            - 插入后后续段落编号会整体后移，再次编辑前先 read_word_document。
             """
         case .english:
             return """
@@ -359,16 +359,16 @@ struct DocxDeleteParagraphTool: SuperAgentTool, @unchecked Sendable {
             return """
             删除当前 Word 文档中的某一个段落（连同段落自身的样式与内容）。
 
-            - index 是 read_document 返回的段落编号（从 1 开始）。
+            - index 是 read_word_document 返回的段落编号（从 1 开始）。
             - 不能删除文档的最后一段；表格单元格需要至少保留一段。
-            - 删除后后续段落编号会整体前移，再次编辑前先 read_document。
+            - 删除后后续段落编号会整体前移，再次编辑前先 read_word_document。
             - 只是清空文字请用 replace_paragraph_text（text 传空字符串），不要删除段落。
             """
         case .english:
             return """
             Delete one paragraph (with its own content and formatting) from the open Word document.
 
-            - index: 1-based paragraph number from read_document.
+            - index: 1-based paragraph number from read_word_document.
             - The last paragraph of the document cannot be deleted; table cells keep at least one paragraph.
             - Later paragraph numbers shift after deletion — read again before further edits.
             """

@@ -10,7 +10,7 @@ import ProviderStorage
 import ProviderToolManager
 import SwiftUI
 
-/// Word 文档编辑插件：Quill 的唯一业务入口。
+/// Word 文档编辑插件：Quill 的默认业务入口。
 ///
 /// 一个 ActivityBar 入口 + 一个 Rail 侧栏 + 一个主内容区；激活时接管 Workbench
 /// 主内容，右侧保留 LLM 对话，让用户用自然语言指挥文档修改。
@@ -21,7 +21,7 @@ public final class DocxEditorPlugin: SuperPlugin {
 
     public let metadata = PluginMetadata(
         id: "com.coffic.quill.plugin.docx-editor",
-        name: "Docx",
+        name: "Word",
         description: "Edit Word documents through conversation with an LLM.",
         version: "1.0.0",
         category: .project,
@@ -34,7 +34,7 @@ public final class DocxEditorPlugin: SuperPlugin {
     public static let supportedFileExtensions = DocxEditorModel.supportedExtensions
 
     static let toolNames = [
-        "read_document",
+        "read_word_document",
         "replace_paragraph_text",
         "insert_paragraph_after",
         "delete_paragraph",
@@ -63,7 +63,7 @@ public final class DocxEditorPlugin: SuperPlugin {
             RailTabItem(
                 id: Self.railTabID,
                 category: .project,
-                title: "文档",
+                title: "Word",
                 systemImage: "doc.text",
                 order: order
             ) {

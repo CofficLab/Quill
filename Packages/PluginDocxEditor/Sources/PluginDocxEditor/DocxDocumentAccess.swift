@@ -26,7 +26,7 @@ final class DocxDocumentAccess {
         var errorDescription: String? {
             switch self {
             case .noDocument:
-                return "当前没有打开的文档。请先在 Quill 中打开一个 Word 文档（.docx / .docm / .doc）。"
+                return "当前没有打开的 Word 文档。请先在 Quill 中打开一个 Word 文档（.docx / .docm / .doc）。"
             case .externalChange:
                 return "文件在编辑器之外被修改过，已拒绝写入以免覆盖外部改动。请提示用户重新载入后再试。"
             case .invalidArgument(let reason):

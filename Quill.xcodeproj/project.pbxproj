@@ -36,6 +36,8 @@
 
 		3E7B1C4A5D6E7F8091A2B305 /* PluginDocxEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */; };
 		3E7B1C4A5D6E7F8091A2B301 /* PluginDocxEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */; };
+		3E7B1C4A5D6E7F8091A2B405 /* PluginMarkdownReader in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */; };
+		3E7B1C4A5D6E7F8091A2B406 /* PluginMarkdownReader in Frameworks */ = {isa = PBXBuildFile; productRef = 3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */; };
 		003F1F61FFE9BC6284984679 /* ProviderUninstall in Frameworks */ = {isa = PBXBuildFile; productRef = A7A1AA4631597BCADDDCBDF9 /* ProviderUninstall */; };
 		01E23131E6B753A98A797F29 /* ProviderPromptSuggestionExecutor in Frameworks */ = {isa = PBXBuildFile; productRef = A3B2BF59279F755C3A2CDEC1 /* ProviderPromptSuggestionExecutor */; };
 		041D4E974F080AF395BDF750 /* PluginLLMProviderAiRouter in Frameworks */ = {isa = PBXBuildFile; productRef = C27F7AD5E39DE8278B4D944F /* PluginLLMProviderAiRouter */; };
@@ -231,6 +233,7 @@
 
 /* Begin PBXFileReference section */
 		3E7B1C4A5D6E7F8091A2B302 /* PluginDocxEditor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocxEditor; path = Packages/PluginDocxEditor; sourceTree = SOURCE_ROOT; };
+		3E7B1C4A5D6E7F8091A2B402 /* PluginMarkdownReader */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginMarkdownReader; path = Packages/PluginMarkdownReader; sourceTree = SOURCE_ROOT; };
 		00354EB27EE4AC34C94391A1 /* QuillApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillApp.swift; sourceTree = "<group>"; };
 		04F6AF829A98FFAF565A48CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0B09C32A6E35B4B968628ABE /* PluginChatEmptyState */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginChatEmptyState; path = Packages/PluginChatEmptyState; sourceTree = SOURCE_ROOT; };
@@ -261,6 +264,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E7B1C4A5D6E7F8091A2B305 /* PluginDocxEditor in Frameworks */,
+				3E7B1C4A5D6E7F8091A2B405 /* PluginMarkdownReader in Frameworks */,
 				ABB9006BECA3939C1BD18264 /* LumiFactory in Frameworks */,
 				4B77B5885CCC602CBDF6793B /* PluginSettingView in Frameworks */,
 				2A9DB17E989322FF61F4EBDB /* PluginAbout in Frameworks */,
@@ -379,6 +383,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E7B1C4A5D6E7F8091A2B301 /* PluginDocxEditor in Frameworks */,
+				3E7B1C4A5D6E7F8091A2B406 /* PluginMarkdownReader in Frameworks */,
 				CFA83C4ABCD05C980A78A1B1 /* LumiFactory in Frameworks */,
 				EF55B6FA4270D71CB7AEDF79 /* PluginSettingView in Frameworks */,
 				83A43B767478766F008D1793 /* PluginAbout in Frameworks */,
@@ -534,6 +539,7 @@
 				56B4D15D87DC567863A80F43 /* PluginCodeEditorHost */,
 				467A6EE6826B8FC18FA16B5B /* PluginRootView */,
 				3E7B1C4A5D6E7F8091A2B302 /* PluginDocxEditor */,
+				3E7B1C4A5D6E7F8091A2B402 /* PluginMarkdownReader */,
 				3014753AD2DD0350A4D19D34 /* ProviderExternalFile */,
 				0DCEC85DB4D9DC431D443BFD /* ProviderLegacyData */,
 				7FFBB2ADADFAB350934CE2CC /* ProviderWebServer */,
@@ -612,6 +618,7 @@
 			packageProductDependencies = (
 				077EE8393DD30BE1840AF02E /* LumiFactory */,
 				3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */,
+				3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */,
 				82EBE519F0597E53C6FF4C59 /* PluginSettingView */,
 				3468965338B5AFCC91539A4D /* PluginAbout */,
 				3A73B657ECB5226FA535D28F /* PluginSettingGeneral */,
@@ -738,6 +745,7 @@
 			name = Quill;
 			packageProductDependencies = (
 				3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */,
+				3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */,
 				AAA42F4E2ED0ED3C2F8BB072 /* LumiFactory */,
 				11A71E519E54C98E194F81A6 /* PluginSettingView */,
 				57BF8DA41C39BDE87C36AF7B /* PluginAbout */,
@@ -888,6 +896,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				3E7B1C4A5D6E7F8091A2B303 /* XCLocalSwiftPackageReference "Packages/PluginDocxEditor" */,
+				3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/PluginMarkdownReader" */,
 				5799523B16BC9C2F30428281 /* XCRemoteSwiftPackageReference "LumiChat" */,
 				8E6345390FD74D908AD28548 /* XCRemoteSwiftPackageReference "LumiFactory" */,
 				2C5D083E25689F66E2871F7E /* XCRemoteSwiftPackageReference "LumiKernel" */,
@@ -1412,6 +1421,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/PluginDocxEditor;
 		};
+		3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/PluginMarkdownReader" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PluginMarkdownReader;
+		};
 		5A0475AB130972B3717B5327 /* XCLocalSwiftPackageReference "Packages/ProviderLegacyData" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ProviderLegacyData;
@@ -1821,6 +1834,10 @@
 		3E7B1C4A5D6E7F8091A2B304 /* PluginDocxEditor */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PluginDocxEditor;
+		};
+		3E7B1C4A5D6E7F8091A2B404 /* PluginMarkdownReader */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PluginMarkdownReader;
 		};
 		02E1A98100DBE1E55183A2B9 /* PluginLLMProviderMiniMax */ = {
 			isa = XCSwiftPackageProductDependency;
