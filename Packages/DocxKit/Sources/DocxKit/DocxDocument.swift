@@ -248,7 +248,7 @@ public struct DocxDocument {
             let styleID = properties
                 .flatMap { child($0, named: "pStyle") }?
                 .attribute(forLocalName: "val", uri: W.namespace)?.stringValue
-            let numberingLevel: Int? = properties
+            let numbering: Int? = properties
                 .flatMap { child($0, named: "numPr") }
                 .flatMap { numberingLevel(from: $0) }
             let inlineOutline = properties
@@ -263,7 +263,7 @@ public struct DocxDocument {
                     styleID: styleID,
                     styleName: resolvedStyleName(styleID, styles: styles),
                     headingLevel: headingLevel(styleID: styleID, inlineOutline: inlineOutline, styles: styles),
-                    numberingLevel: numberingLevel,
+                    numberingLevel: numbering,
                     isInTable: isInsideTable(element)
                 )
             )
