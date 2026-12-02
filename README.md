@@ -4,6 +4,8 @@ Quill is a conversation-first document workbench for macOS. Instead of hunting t
 
 📖 English | [中文版](README_zh.md)
 
+**Download:** [latest macOS build (Apple Silicon)](https://data.kuaiyizhi.cn/quill/download) · also available on the [Releases](https://github.com/CofficLab/Quill/releases/latest) page.
+
 [![Swift](https://img.shields.io/badge/Swift-6.0+-orange.svg)](https://swift.org)
 [![macOS](https://img.shields.io/badge/macOS-14.0+-blue.svg)](https://developer.apple.com/macos/)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)

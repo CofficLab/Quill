@@ -4,6 +4,8 @@ Quill 是一个「对话优先」的 macOS 文档工作台。用户不需要学�
 
 📖 [中文版](README_zh.md) | [English](README.md)
 
+**下载：** [最新 macOS 安装包（Apple Silicon）](https://data.kuaiyizhi.cn/quill/download) · 也可在 [Releases](https://github.com/CofficLab/Quill/releases/latest) 页面直接下载。
+
 [![Swift](https://img.shields.io/badge/Swift-6.0+-orange.svg)](https://swift.org)
 [![macOS](https://img.shields.io/badge/macOS-14.0+-blue.svg)](https://developer.apple.com/macos/)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
