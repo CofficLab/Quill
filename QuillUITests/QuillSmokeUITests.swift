@@ -17,7 +17,7 @@ final class QuillSmokeUITests: XCTestCase {
             "启动后应直接进入文档编辑区，Rail 侧栏显示最近打开列表。\n\(app.debugDescription)"
         )
         XCTAssertTrue(
-            app.staticTexts["还没有打开过文档"].waitForExistence(timeout: 20),
+            app.staticTexts["还没有打开过文件"].waitForExistence(timeout: 20),
             "全新数据根下应展示空态提示。"
         )
     }

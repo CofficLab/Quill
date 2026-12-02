@@ -1,3 +1,4 @@
+import Combine
 import KernelCore
 import ProviderActivityBar
 import ProviderChatSection
@@ -10,10 +11,10 @@ import ProviderStorage
 import ProviderToolManager
 import SwiftUI
 
-/// Markdown 阅读插件：与 Word 编辑器并列的第二个文档入口。
+/// Markdown 阅读插件：与 Word 编辑器并列的另一个文档类型。
 ///
-/// 结构沿用 Lode 的数据库插件：一个 ActivityBar 入口 + 一个 Rail 侧栏 + 一个主内容区，
-/// 激活时接管 Workbench 的主内容，退出时把内容与可见性交还给宿主。
+/// 一个 ActivityBar 入口（图标栏隐藏，仅用于激活派发）+ 一个主内容区，激活时接管
+/// Workbench 的主内容，退出时把内容与可见性交还给宿主。
 @MainActor
 public final class MarkdownReaderPlugin: SuperPlugin {
     public let id = "com.coffic.quill.plugin.markdown-reader"
@@ -30,10 +31,11 @@ public final class MarkdownReaderPlugin: SuperPlugin {
     )
 
     public static let activityBarItemID = "com.coffic.quill.plugin.markdown-reader.entry"
-    public static let railTabID = "com.coffic.quill.plugin.markdown-reader.sidebar"
 
     private var model: MarkdownReaderModel?
     private weak var activityBar: (any ActivityBarProviding)?
+    private weak var recentDocuments: (any RecentDocumentsProviding)?
+    private var recentsCancellable: AnyCancellable?
 
     public init() {}
 
@@ -47,18 +49,16 @@ public final class MarkdownReaderPlugin: SuperPlugin {
         let model = MarkdownReaderModel(recentsFileURL: recentsFile)
         self.model = model
 
-        let railView = kernel.resolveProvider((any RailViewProviding).self)
-        railView?.addTabs([
-            RailTabItem(
-                id: Self.railTabID,
-                category: .project,
-                title: "Markdown",
-                systemImage: "doc.text",
-                order: order
-            ) {
-                MarkdownReaderListView(model: model)
-            },
-        ])
+        // 把最近列表上报到宿主统一的「最近打开」目录（首次订阅即同步当前值）。
+        let recentDocuments = kernel.resolveProvider((any RecentDocumentsProviding).self)
+        self.recentDocuments = recentDocuments
+        recentsCancellable = model.$recentFiles
+            .sink { [weak self] urls in
+                MainActor.assumeIsolated {
+                    guard let self, let catalog = self.recentDocuments else { return }
+                    catalog.replace(sourceID: self.id, urls: urls)
+                }
+            }
 
         let activityBar = kernel.resolveProvider((any ActivityBarProviding).self)
         self.activityBar = activityBar
@@ -122,8 +122,9 @@ public final class MarkdownReaderPlugin: SuperPlugin {
             .unregisterHandlers(pluginID: id)
         kernel.resolveProvider((any ActivityBarProviding).self)?
             .removeItems(ids: [Self.activityBarItemID])
-        kernel.resolveProvider((any RailViewProviding).self)?
-            .removeTabs(ids: [Self.railTabID])
+        recentsCancellable = nil
+        recentDocuments?.remove(sourceID: id)
+        recentDocuments = nil
         kernel.resolveProvider((any ToolManagerProviding).self)?
             .remove(id: "read_markdown_document")
         kernel.resolveProvider((any ToolManagerProviding).self)?
@@ -155,7 +156,6 @@ public final class MarkdownReaderPlugin: SuperPlugin {
         )
         rootView?.setContentHeaderViewHidden(true)
         railView?.setVisibleCategories([.project])
-        railView?.setVisibleTabID(Self.railTabID)
         rootView?.setRailViewVisible(railView?.hasVisibleTabs ?? false)
         contentView?.setContentView(AnyView(MarkdownReaderWorkspaceView(model: model)))
     }

@@ -126,6 +126,8 @@ enum QuillProviderAssembly {
         try kernel.registerProvider((any LegacyDataProviding).self, DefaultLegacyDataProviding())
         try kernel.registerProvider((any WebServerProviding).self, DefaultWebServerProviding())
         try kernel.registerProvider((any ExternalFileOpening).self, DefaultExternalFileOpening())
+        // 「最近打开」目录：各格式插件上报自己的最近列表，宿主 Rail 只读合并结果。
+        try kernel.registerProvider((any RecentDocumentsProviding).self, DefaultRecentDocumentsProviding())
         try kernel.registerProvider((any NetworkProviding).self, DefaultNetworkProviding())
         try kernel.registerProvider((any RailViewProviding).self, DefaultRailViewProviding())
         try kernel.registerProvider((any ProjectProviding).self, DefaultProjectProvider())
@@ -143,6 +145,28 @@ enum QuillProviderAssembly {
     /// SwiftUI body 求值期，否则触发 "Publishing changes from within view updates"。
     static func wire(kernel: KernelCoreContainer) {
         guard let rootView = kernel.resolveProvider((any RootViewProviding).self) else { return }
+
+        // 文件入口统一收敛到左侧「最近打开」：隐藏按格式排列的 ActivityBar 图标栏。
+        // 入口项仍保留注册，文件打开时依赖它们触达各格式插件的激活 / 退出逻辑。
+        rootView.setActivityBarView(nil)
+
+        if let recents = kernel.resolveProvider((any RecentDocumentsProviding).self),
+           let rail = kernel.resolveProvider((any RailViewProviding).self) {
+            rail.addTabs([
+                RailTabItem(
+                    id: "com.coffic.quill.rail.recents",
+                    category: .project,
+                    title: "最近打开",
+                    systemImage: "clock",
+                    order: 10
+                ) {
+                    RecentDocumentsRailView(
+                        catalog: recents,
+                        opener: kernel.resolveProvider((any ExternalFileOpening).self)
+                    )
+                },
+            ])
+        }
 
         if let rail = kernel.resolveProvider((any RailViewProviding).self) {
             rootView.setRailView(rail.makeRailView())

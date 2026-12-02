@@ -19,6 +19,8 @@
 		EB294D095B4662C5E302259B /* PluginLLMProviderLPgpt in Frameworks */ = {isa = PBXBuildFile; productRef = E22CA7254F3BB05B3AC982B6 /* PluginLLMProviderLPgpt */; };
 		EE9BB80F93D55885552C6A2A /* PluginLLMProviderAnthropic in Frameworks */ = {isa = PBXBuildFile; productRef = ABAAF4E11E902C15EF201460 /* PluginLLMProviderAnthropic */; };
 		EEBC065054BB72F5102E2983 /* QuillProviderAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD83040840EADB1560F6678D /* QuillProviderAssembly.swift */; };
+		FA10C0DE0000000000000002 /* RecentDocumentsRailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10C0DE0000000000000001 /* RecentDocumentsRailView.swift */; };
+		FA10C0DE0000000000000003 /* RecentDocumentsRailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10C0DE0000000000000001 /* RecentDocumentsRailView.swift */; };
 		EF2FACA478E353B47EAF807D /* PluginLLMProviderCommandCode in Frameworks */ = {isa = PBXBuildFile; productRef = 51A7026D347DE55CF6C14A85 /* PluginLLMProviderCommandCode */; };
 		EF55B6FA4270D71CB7AEDF79 /* PluginSettingView in Frameworks */ = {isa = PBXBuildFile; productRef = 11A71E519E54C98E194F81A6 /* PluginSettingView */; };
 		F0B13D9EC01FE6360C269B13 /* PluginMessageRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = 68B194F454B06695CB56C0A3 /* PluginMessageRenderer */; };
@@ -259,6 +261,7 @@
 		92917E632FA9BCCF6B5B80FF /* QuillHostManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillHostManifest.swift; sourceTree = "<group>"; };
 		97F1B86CFA166C990C747669 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BD83040840EADB1560F6678D /* QuillProviderAssembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillProviderAssembly.swift; sourceTree = "<group>"; };
+		FA10C0DE0000000000000001 /* RecentDocumentsRailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentDocumentsRailView.swift; sourceTree = "<group>"; };
 		D1C432AB881E1158212BACE1 /* QuillSmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillSmokeUITests.swift; sourceTree = "<group>"; };
 		E7ACD6C0863D2728C862F914 /* QuillUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuillUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E7BAE8311F59AB370DAD5CA2 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
@@ -514,6 +517,7 @@
 				7AB64E8D74985247E15AF3A4 /* QuillChatSuggestions.swift */,
 				92917E632FA9BCCF6B5B80FF /* QuillHostManifest.swift */,
 				BD83040840EADB1560F6678D /* QuillProviderAssembly.swift */,
+				FA10C0DE0000000000000001 /* RecentDocumentsRailView.swift */,
 				E7BAE8311F59AB370DAD5CA2 /* UpdateController.swift */,
 			);
 			path = QuillApp;
@@ -1029,6 +1033,7 @@
 				1843A957856BD556B2325C6F /* QuillChatSuggestions.swift in Sources */,
 				F4AB189E8800435D24EB998D /* QuillHostManifest.swift in Sources */,
 				C91C43D5B7F58055064FF599 /* QuillProviderAssembly.swift in Sources */,
+				FA10C0DE0000000000000002 /* RecentDocumentsRailView.swift in Sources */,
 				894E051512E3FC16AD5FA12E /* UpdateController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1041,6 +1046,7 @@
 				A1A96C155CCA4A84B3B41F8C /* QuillChatSuggestions.swift in Sources */,
 				82D4CA7F529441E5177339B7 /* QuillHostManifest.swift in Sources */,
 				EEBC065054BB72F5102E2983 /* QuillProviderAssembly.swift in Sources */,
+				FA10C0DE0000000000000003 /* RecentDocumentsRailView.swift in Sources */,
 				9A0D17BEE411A5B8216A49D0 /* UpdateController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

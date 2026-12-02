@@ -1,3 +1,4 @@
+import Combine
 import KernelCore
 import KitAgentTool
 import ProviderActivityBar
@@ -12,7 +13,7 @@ import ProviderToolManager
 import SwiftUI
 
 /// 轻量格式的统一插件：纯文本、ODT、HTML、RTF 各自一个实例，
-/// 共享「入口 + 侧栏 + 只读预览 + 对话编辑」的结构，只在工具与加载方式上不同。
+/// 共享「入口 + 只读预览 + 对话编辑」的结构，只在工具与加载方式上不同。
 @MainActor
 public final class FormatPlugin: SuperPlugin {
     public let id: String
@@ -26,11 +27,12 @@ public final class FormatPlugin: SuperPlugin {
     public static let supportedFileExtensionsForRTF: Set<String> = FormatKind.rtf.supportedExtensions
 
     public var activityBarItemID: String { "\(id).entry" }
-    public var railTabID: String { "\(id).sidebar" }
     public var supportedFileExtensions: Set<String> { kind.supportedExtensions }
 
     private var store: FormatDocumentStore?
     private weak var activityBar: (any ActivityBarProviding)?
+    private weak var recentDocuments: (any RecentDocumentsProviding)?
+    private var recentsCancellable: AnyCancellable?
 
     public init(kind: FormatKind) {
         precondition(kind != .pdf, "PDF 使用 PdfReaderPlugin")
@@ -86,18 +88,16 @@ public final class FormatPlugin: SuperPlugin {
         }
         self.store = store
 
-        let railView = kernel.resolveProvider((any RailViewProviding).self)
-        railView?.addTabs([
-            RailTabItem(
-                id: railTabID,
-                category: .project,
-                title: kind.displayName,
-                systemImage: kind.entryIcon,
-                order: order
-            ) {
-                FormatSidebarView(store: store)
-            },
-        ])
+        // 把最近列表上报到宿主统一的「最近打开」目录（首次订阅即同步当前值）。
+        let recentDocuments = kernel.resolveProvider((any RecentDocumentsProviding).self)
+        self.recentDocuments = recentDocuments
+        recentsCancellable = store.$recentFiles
+            .sink { [weak self] urls in
+                MainActor.assumeIsolated {
+                    guard let self, let catalog = self.recentDocuments else { return }
+                    catalog.replace(sourceID: self.id, urls: urls)
+                }
+            }
 
         let activityBar = kernel.resolveProvider((any ActivityBarProviding).self)
         self.activityBar = activityBar
@@ -246,8 +246,9 @@ public final class FormatPlugin: SuperPlugin {
             .unregisterHandlers(pluginID: id)
         kernel.resolveProvider((any ActivityBarProviding).self)?
             .removeItems(ids: [activityBarItemID])
-        kernel.resolveProvider((any RailViewProviding).self)?
-            .removeTabs(ids: [railTabID])
+        recentsCancellable = nil
+        recentDocuments?.remove(sourceID: id)
+        recentDocuments = nil
         if let toolManager = kernel.resolveProvider((any ToolManagerProviding).self) {
             for name in registeredToolNames {
                 toolManager.remove(id: name)
@@ -279,7 +280,6 @@ public final class FormatPlugin: SuperPlugin {
         )
         rootView?.setContentHeaderViewHidden(true)
         railView?.setVisibleCategories([.project])
-        railView?.setVisibleTabID(railTabID)
         rootView?.setRailViewVisible(railView?.hasVisibleTabs ?? false)
         contentView?.setContentView(AnyView(FormatWorkspaceView(store: store)))
     }

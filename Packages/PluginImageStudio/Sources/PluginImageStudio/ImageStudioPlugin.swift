@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KernelCore
 import ProviderActivityBar
 import ProviderChatSection
@@ -11,9 +12,9 @@ import ProviderToolManager
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 图像工作区插件：与 Word、Markdown 并列的第三个文档入口。
+/// 图像工作区插件：与 Word、Markdown 并列的另一个文档类型。
 ///
-/// 结构沿用兄弟项目（Lode / Folio）：一个 ActivityBar 入口 + 一个 Rail 侧栏 + 主内容区，
+/// 一个 ActivityBar 入口（图标栏隐藏，仅用于激活派发）+ 主内容区，
 /// 右侧保留 LumiChat 对话，Agent 通过工具直接编辑当前图片。
 @MainActor
 public final class ImageStudioPlugin: SuperPlugin {
@@ -31,10 +32,11 @@ public final class ImageStudioPlugin: SuperPlugin {
     )
 
     public static let activityBarItemID = "com.coffic.quill.plugin.image-studio.entry"
-    public static let railTabID = "com.coffic.quill.plugin.image-studio.sidebar"
 
     private var model: ImageStudioModel?
     private weak var activityBar: (any ActivityBarProviding)?
+    private weak var recentDocuments: (any RecentDocumentsProviding)?
+    private var recentsCancellable: AnyCancellable?
 
     public init() {}
 
@@ -57,18 +59,16 @@ public final class ImageStudioPlugin: SuperPlugin {
         )
         self.model = model
 
-        let railView = kernel.resolveProvider((any RailViewProviding).self)
-        railView?.addTabs([
-            RailTabItem(
-                id: Self.railTabID,
-                category: .project,
-                title: "图片",
-                systemImage: "photo.on.rectangle",
-                order: order
-            ) {
-                ImageStudioListView(model: model)
-            },
-        ])
+        // 把最近列表上报到宿主统一的「最近打开」目录（首次订阅即同步当前值）。
+        let recentDocuments = kernel.resolveProvider((any RecentDocumentsProviding).self)
+        self.recentDocuments = recentDocuments
+        recentsCancellable = model.$recents
+            .sink { [weak self] recents in
+                MainActor.assumeIsolated {
+                    guard let self, let catalog = self.recentDocuments else { return }
+                    catalog.replace(sourceID: self.id, urls: recents.map(\.url))
+                }
+            }
 
         let activityBar = kernel.resolveProvider((any ActivityBarProviding).self)
         self.activityBar = activityBar
@@ -119,8 +119,9 @@ public final class ImageStudioPlugin: SuperPlugin {
             .unregisterHandlers(pluginID: id)
         kernel.resolveProvider((any ActivityBarProviding).self)?
             .removeItems(ids: [Self.activityBarItemID])
-        kernel.resolveProvider((any RailViewProviding).self)?
-            .removeTabs(ids: [Self.railTabID])
+        recentsCancellable = nil
+        recentDocuments?.remove(sourceID: id)
+        recentDocuments = nil
         let toolManager = kernel.resolveProvider((any ToolManagerProviding).self)
         for toolID in ["get_image_state", "edit_image", "remove_background", "undo_edit", "reset_image", "export_image"] {
             toolManager?.remove(id: toolID)
@@ -151,7 +152,6 @@ public final class ImageStudioPlugin: SuperPlugin {
         )
         rootView?.setContentHeaderViewHidden(true)
         railView?.setVisibleCategories([.project])
-        railView?.setVisibleTabID(Self.railTabID)
         rootView?.setRailViewVisible(railView?.hasVisibleTabs ?? false)
         contentView?.setContentView(AnyView(ImageStudioWorkspaceView(model: model)))
     }

@@ -2,76 +2,6 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Rail 侧栏：最近打开列表（所有轻量格式共用）。
-public struct FormatSidebarView: View {
-    @ObservedObject private var store: FormatDocumentStore
-
-    public init(store: FormatDocumentStore) {
-        self.store = store
-    }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            Divider()
-            if store.recentFiles.isEmpty {
-                emptyHint
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(store.recentFiles, id: \.self) { url in
-                            RecentRow(
-                                url: url,
-                                isOpen: store.documents.contains(where: { $0.url == url })
-                            ) {
-                                store.open(url)
-                            } onRemove: {
-                                store.removeRecent(url)
-                            }
-                            Divider().padding(.leading, 10)
-                        }
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityIdentifier("quill.format.sidebar.\(store.kind.rawValue)")
-    }
-
-    private var header: some View {
-        HStack {
-            Text("最近打开")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Spacer()
-            Button {
-                FormatFilePicker.present(kind: store.kind) { url in
-                    guard let url else { return }
-                    store.open(url)
-                }
-            } label: {
-                Image(systemName: "plus")
-            }
-            .buttonStyle(.borderless)
-            .help("打开 \(store.kind.displayName) 文件")
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-    }
-
-    private var emptyHint: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("还没有打开过文档")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            Text("用左上角的 + 选择文件，或直接双击 \(store.kind.displayName) 文件。")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-        }
-        .padding(12)
-    }
-}
-
 /// 主内容区：标签条 + 只读文本预览。编辑统一通过右侧对话完成。
 public struct FormatWorkspaceView: View {
     @ObservedObject private var store: FormatDocumentStore
@@ -200,40 +130,6 @@ private struct TabChip: View {
         )
         .foregroundStyle(isActive ? Color.accentColor : .primary)
         .contentShape(Rectangle())
-    }
-}
-
-private struct RecentRow: View {
-    let url: URL
-    let isOpen: Bool
-    let onOpen: () -> Void
-    let onRemove: () -> Void
-
-    var body: some View {
-        Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(url.deletingPathExtension().lastPathComponent)
-                    .font(.callout)
-                    .lineLimit(1)
-                    .foregroundStyle(isOpen ? Color.accentColor : .primary)
-                Text(url.deletingLastPathComponent().path)
-                    .font(.caption2)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .contextMenu {
-            Button("在 Finder 中显示") {
-                NSWorkspace.shared.activateFileViewerSelecting([url])
-            }
-            Button("从列表移除", role: .destructive, action: onRemove)
-        }
     }
 }
 

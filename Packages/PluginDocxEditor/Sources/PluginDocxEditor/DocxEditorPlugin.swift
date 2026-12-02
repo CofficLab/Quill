@@ -1,3 +1,4 @@
+import Combine
 import KernelCore
 import ProviderActivityBar
 import ProviderAgentRules
@@ -12,8 +13,8 @@ import SwiftUI
 
 /// Word 文档编辑插件：Quill 的默认业务入口。
 ///
-/// 一个 ActivityBar 入口 + 一个 Rail 侧栏 + 一个主内容区；激活时接管 Workbench
-/// 主内容，右侧保留 LLM 对话，让用户用自然语言指挥文档修改。
+/// 一个 ActivityBar 入口（图标栏隐藏，仅用于激活派发）+ 一个主内容区；激活时接管
+/// Workbench 主内容，右侧保留 LLM 对话，让用户用自然语言指挥文档修改。
 @MainActor
 public final class DocxEditorPlugin: SuperPlugin {
     public let id = "com.coffic.quill.plugin.docx-editor"
@@ -30,7 +31,6 @@ public final class DocxEditorPlugin: SuperPlugin {
     )
 
     public static let activityBarItemID = "com.coffic.quill.plugin.docx-editor.entry"
-    public static let railTabID = "com.coffic.quill.plugin.docx-editor.sidebar"
     public static let supportedFileExtensions = DocxEditorModel.supportedExtensions
 
     static let toolNames = [
@@ -43,6 +43,8 @@ public final class DocxEditorPlugin: SuperPlugin {
 
     private var model: DocxEditorModel?
     private weak var activityBar: (any ActivityBarProviding)?
+    private weak var recentDocuments: (any RecentDocumentsProviding)?
+    private var recentsCancellable: AnyCancellable?
 
     public init() {}
 
@@ -59,18 +61,16 @@ public final class DocxEditorPlugin: SuperPlugin {
         )
         self.model = model
 
-        let railView = kernel.resolveProvider((any RailViewProviding).self)
-        railView?.addTabs([
-            RailTabItem(
-                id: Self.railTabID,
-                category: .project,
-                title: "Word",
-                systemImage: "doc.text",
-                order: order
-            ) {
-                DocxEditorListView(model: model)
-            },
-        ])
+        // 把最近列表上报到宿主统一的「最近打开」目录（首次订阅即同步当前值）。
+        let recentDocuments = kernel.resolveProvider((any RecentDocumentsProviding).self)
+        self.recentDocuments = recentDocuments
+        recentsCancellable = model.$recentFiles
+            .sink { [weak self] urls in
+                MainActor.assumeIsolated {
+                    guard let self, let catalog = self.recentDocuments else { return }
+                    catalog.replace(sourceID: self.id, urls: urls)
+                }
+            }
 
         let activityBar = kernel.resolveProvider((any ActivityBarProviding).self)
         self.activityBar = activityBar
@@ -137,8 +137,9 @@ public final class DocxEditorPlugin: SuperPlugin {
             .unregisterHandlers(pluginID: id)
         kernel.resolveProvider((any ActivityBarProviding).self)?
             .removeItems(ids: [Self.activityBarItemID])
-        kernel.resolveProvider((any RailViewProviding).self)?
-            .removeTabs(ids: [Self.railTabID])
+        recentsCancellable = nil
+        recentDocuments?.remove(sourceID: id)
+        recentDocuments = nil
         if let toolManager = kernel.resolveProvider((any ToolManagerProviding).self) {
             for name in Self.toolNames {
                 toolManager.remove(id: name)
@@ -171,7 +172,6 @@ public final class DocxEditorPlugin: SuperPlugin {
         )
         rootView?.setContentHeaderViewHidden(true)
         railView?.setVisibleCategories([.project])
-        railView?.setVisibleTabID(Self.railTabID)
         rootView?.setRailViewVisible(railView?.hasVisibleTabs ?? false)
         contentView?.setContentView(AnyView(DocxWorkspaceView(model: model)))
     }

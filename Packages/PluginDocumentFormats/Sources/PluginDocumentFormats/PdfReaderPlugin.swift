@@ -1,3 +1,4 @@
+import Combine
 import KernelCore
 import KitAgentTool
 import PDFKit
@@ -32,10 +33,11 @@ public final class PdfReaderPlugin: SuperPlugin {
     public static let toolName = "read_pdf_document"
 
     public let activityBarItemID = "com.coffic.quill.plugin.pdf-reader.entry"
-    public let railTabID = "com.coffic.quill.plugin.pdf-reader.sidebar"
 
     private var store: FormatDocumentStore?
     private weak var activityBar: (any ActivityBarProviding)?
+    private weak var recentDocuments: (any RecentDocumentsProviding)?
+    private var recentsCancellable: AnyCancellable?
 
     public init() {}
 
@@ -54,17 +56,16 @@ public final class PdfReaderPlugin: SuperPlugin {
         }
         self.store = store
 
-        kernel.resolveProvider((any RailViewProviding).self)?.addTabs([
-            RailTabItem(
-                id: railTabID,
-                category: .project,
-                title: "PDF",
-                systemImage: "doc.viewfinder",
-                order: order
-            ) {
-                FormatSidebarView(store: store)
-            },
-        ])
+        // 把最近列表上报到宿主统一的「最近打开」目录（首次订阅即同步当前值）。
+        let recentDocuments = kernel.resolveProvider((any RecentDocumentsProviding).self)
+        self.recentDocuments = recentDocuments
+        recentsCancellable = store.$recentFiles
+            .sink { [weak self] urls in
+                MainActor.assumeIsolated {
+                    guard let self, let catalog = self.recentDocuments else { return }
+                    catalog.replace(sourceID: self.id, urls: urls)
+                }
+            }
 
         let activityBar = kernel.resolveProvider((any ActivityBarProviding).self)
         self.activityBar = activityBar
@@ -109,8 +110,9 @@ public final class PdfReaderPlugin: SuperPlugin {
             .unregisterHandlers(pluginID: id)
         kernel.resolveProvider((any ActivityBarProviding).self)?
             .removeItems(ids: [activityBarItemID])
-        kernel.resolveProvider((any RailViewProviding).self)?
-            .removeTabs(ids: [railTabID])
+        recentsCancellable = nil
+        recentDocuments?.remove(sourceID: id)
+        recentDocuments = nil
         kernel.resolveProvider((any ToolManagerProviding).self)?
             .remove(id: Self.toolName)
         kernel.resolveProvider((any AgentRuleProviding).self)?
@@ -137,7 +139,6 @@ public final class PdfReaderPlugin: SuperPlugin {
         )
         rootView?.setContentHeaderViewHidden(true)
         railView?.setVisibleCategories([.project])
-        railView?.setVisibleTabID(railTabID)
         rootView?.setRailViewVisible(railView?.hasVisibleTabs ?? false)
         contentView?.setContentView(AnyView(PdfWorkspaceView(store: store)))
     }
