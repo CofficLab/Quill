@@ -2,10 +2,10 @@
 
 ## 包概述
 
-ProviderAgentLoop 的实现包，包含 13 个主要类型；当前测试覆盖 25 条用例。
+ProviderAgentLoop 的实现包，包含 13 个主要类型；当前测试覆盖 52 条用例。
 
 平台: macOS 14+, iOS 17+
-测试文件: 5 个，用例总数: 25
+测试文件: 7 个，用例总数: 52
 
 ## 公开 API
 
@@ -34,6 +34,8 @@ ProviderAgentLoop 的实现包，包含 13 个主要类型；当前测试覆盖 
 - **ThinkingDeltaStage**（1 条）：由 `thinkingDeltaDoesNotFlipStreamingStageEndToEnd` 锁定；改动流式阶段分派时优先跑对应测试文件。
 - **DefaultAgentLoopToolCapability**（2 条）：由 `requestOmitsToolsWhenModelDoesNotSupportThem`、`requestKeepsToolsWhenModelSupportsThem` 锁定；改动请求组装的工具过滤时优先跑对应测试文件。
 - **SubagentToolPolicy**（3 条）：由 `childToolsExcludeDelegationToolItself`、`childToolsKeepOnlyParallelReadOnlyInOrder`、`childToolsOfEmptyRegistryIsEmpty` 锁定；改动子会话工具过滤契约时优先跑对应测试文件。
+- **AgentLoopContract**（13 条）：由 `outcomeTerminality`、`askUserSuspensionDetection`、`defaultRetryTurn` 等用例锁定；改动终态判定、挂起点判别、失败归类或协议默认实现时优先跑对应测试文件。
+- **DefaultAgentLoopProviderCoverage**（14 条）：由 `cancelTurnClearsSuspension`、`secondRunTurnWhileRunningFails`、`nonVisionModelStripsImages` 等用例锁定；改动取消/并发保护/生命周期钩子/模型能力过滤/批次续跑时优先跑对应测试文件。
 
 ## 测试用例清单
 
@@ -64,27 +66,57 @@ ProviderAgentLoop 的实现包，包含 13 个主要类型；当前测试覆盖 
 | 23 | SubagentToolPolicy | 子会话工具表不得包含委托工具自身 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `childToolsExcludeDelegationToolItself` |
 | 24 | SubagentToolPolicy | 子会话工具表只保留只读并发工具且保持注册顺序 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `childToolsKeepOnlyParallelReadOnlyInOrder` |
 | 25 | SubagentToolPolicy | 空工具表过滤后仍为空 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `childToolsOfEmptyRegistryIsEmpty` |
+| 26 | AgentLoopContract | 回合终态判定：完成 / 失败 / 取消是终态，挂起不是 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `outcomeTerminality` |
+| 27 | AgentLoopContract | ask_user 提问判别：前缀、载荷结构、toolCallId 与 question 都要成立 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `askUserSuspensionDetection` |
+| 28 | AgentLoopContract | 授权挂起判别：载荷带 kind 字段即为授权请求 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `authorizationSuspensionDetection` |
+| 29 | AgentLoopContract | 挂起点默认 toolCallID 为空且支持等值比较 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `suspensionDefaultsAndEquality` |
+| 30 | AgentLoopContract | 流中断、解码失败与未知错误归类 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `classifiesRemainingVendorErrors` |
+| 31 | AgentLoopContract | 读取 Key 失败归类为鉴权失败且不可自动重试 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `apiKeyAccessFailureIsAuthentication` |
+| 32 | AgentLoopContract | 超时与兜底分类：系统超时、408/504、425/403、未分类状态码与超时文案 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `classifiesTimeoutsAndFallbacks` |
+| 33 | AgentLoopContract | 上下文超限文案识别覆盖全部关键词 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `contextLimitSummaries` |
+| 34 | AgentLoopContract | AgentLoopFailure 编解码往返保留全部字段 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `failureCodableRoundTrip` |
+| 35 | AgentLoopContract | AgentLoopError 提供可读描述 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `agentLoopErrorDescriptions` |
+| 36 | AgentLoopContract | 工具批次终态判定：全部调用都有结果才算终态 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `terminalToolBatchDetection` |
+| 37 | AgentLoopContract | 协议默认实现：空观察者句柄、无失败快照、自动回复默认不抑制 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `protocolDefaultImplementations` |
+| 38 | AgentLoopContract | 默认 retryTurn：仅失败态可重试，其余抛 invalidRetryRequest | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `defaultRetryTurn` |
+| 39 | DefaultAgentLoopProviderCoverage | 用户图片附件转换为 LLM 图片块，非法 base64 被跳过 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `userImageAttachmentsBecomeLLMImages` |
+| 40 | DefaultAgentLoopProviderCoverage | 插入用户消息会自动触发回合 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `insertingUserMessageAutoRunsTurn` |
+| 41 | DefaultAgentLoopProviderCoverage | 生命周期钩子在回合各节点触发并可改写请求消息 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `lifecycleHooksFireAroundTurn` |
+| 42 | DefaultAgentLoopProviderCoverage | 回合开始钩子里取消会让本回合以取消收场 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `turnStartedHookCancelEndsTurnCancelled` |
+| 43 | DefaultAgentLoopProviderCoverage | 取消挂起的回合会清空挂起点并通知观察者 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `cancelTurnClearsSuspension` |
+| 44 | DefaultAgentLoopProviderCoverage | 空闲会话取消后状态为已取消且挂起点为空 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `cancelIdleTurn` |
+| 45 | DefaultAgentLoopProviderCoverage | 回合进行中再次 runTurn 直接返回 already running | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `secondRunTurnWhileRunningFails` |
+| 46 | DefaultAgentLoopProviderCoverage | 恢复挂起后继续执行同批次剩余的工具调用 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `resumeExecutesRemainingToolCalls` |
+| 47 | DefaultAgentLoopProviderCoverage | 挂起点对应的 assistant 消息缺失时恢复被拒绝 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `resumeWithoutAssistantMessageThrows` |
+| 48 | DefaultAgentLoopProviderCoverage | 声明不支持视觉的模型不会收到图片块 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `nonVisionModelStripsImages` |
+| 49 | DefaultAgentLoopProviderCoverage | LLM 请求失败会落库错误消息并让回合失败 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `llmFailureAppendsErrorMessage` |
+| 50 | DefaultAgentLoopProviderCoverage | 已执行结果携带 awaitingUserResponse 时由结果内容构造挂起点 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `executedResultAwaitingUserResponseCreatesSuspension` |
+| 51 | DefaultAgentLoopProviderCoverage | 工具结果的图片附件与交互状态会映射到消息层 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `toolResultImagesAndInteractionStateAreConverted` |
+| 52 | DefaultAgentLoopProviderCoverage | 会话绑定的模型路由优先于全局选中项 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `conversationBoundModelRouteIsUsed` |
 
-> 说明：全部 **25 条场景**已在本包 `swift test` 中实跑通过。
+> 说明：全部 **52 条场景**已在本包 `swift test` 中实跑通过。
 > 用例名与描述取自 `Tests/` 下的真实 `@Test` 声明，改动测试时须同步本表。
 
 ## 覆盖率统计
 
-- P0: 已覆盖 10 / 10
-- P1: 已覆盖 13 / 13
-- P2: 已覆盖 2 / 2
-- **合计: 25 / 25**（仅表示清单场景，非源码覆盖率）
+- P0: 已覆盖 20 / 20
+- P1: 已覆盖 26 / 26
+- P2: 已覆盖 6 / 6
+- **合计: 52 / 52**（仅表示清单场景，非源码覆盖率）
+
+源码行覆盖率（`swift test --enable-code-coverage`，仅本包 `Sources/`）: **81.2%**（1112 行 / 209 行未覆盖）。
+未覆盖部分为 `Self.verbose` 关闭时的日志分支、`@available(*, unavailable)` 的 legacy 回合路径，以及只被 legacy 路径调用的私有方法（`executeToolCall` / `incompleteToolCallMessage` / `latestAssistantToolCalls` / `executePendingToolCalls` / `appendError(content:)`）。
 
 ## 优先级说明
 
-- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（10 条）
-- **P1**: 其余功能性用例（13 条）
-- **P2**: 稳定常量、占位、文案、空集合等边界用例（2 条）
+- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（20 条）
+- **P1**: 其余功能性用例（26 条）
+- **P2**: 稳定常量、占位、文案、空集合等边界用例（6 条）
 
 ## 跨平台说明
 
 - Package 声明: macOS 14+, iOS 17+
-- 25 条用例位于 `Tests/`，需在目标平台执行 `swift test`
+- 52 条用例位于 `Tests/`，需在目标平台执行 `swift test`
 
 ## 测试执行
 

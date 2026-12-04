@@ -2,10 +2,10 @@
 
 ## 包概述
 
-ProviderLLMContext 的实现包，包含 1 个主要类型；当前测试覆盖 31 条用例。
+ProviderLLMContext 的实现包，包含 1 个主要类型；当前测试覆盖 47 条用例。
 
 平台: macOS 14+, iOS 17+
-测试文件: 1 个，用例总数: 31
+测试文件: 2 个，用例总数: 47
 
 ## 公开 API
 
@@ -18,6 +18,7 @@ ProviderLLMContext 的实现包，包含 1 个主要类型；当前测试覆盖 
 按测试模块归纳，改动对应模块时须保持既有断言成立:
 
 - **LLMContextProviding**（31 条）：由 `contextBudgetReservesSpace`、`unknownContextWindowUsesFallback`、`tokenEstimatorIncludesMessageParts` 等用例锁定；改动该模块时优先跑对应测试文件。
+- **LLMAuxiliaryUsage**（16 条）：由 `auxiliaryPurposeCasesAndCodable`、`entryFromResponsePrefersReportedUsage`、`overheadSummarizesByPurpose`、`compactionTargetTokensUsesRatioAndFloor`、`defaultReportHooksAreNoops` 等用例锁定；改动该模块时优先跑对应测试文件。
 
 ## 测试用例清单
 
@@ -54,27 +55,54 @@ ProviderLLMContext 的实现包，包含 1 个主要类型；当前测试覆盖 
 | 29 | LLMContextProviding | 默认 prepareContext 在窗口未知时标记为 fallback 来源 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `defaultPrepareContextMarksFallbackSource` |
 | 30 | LLMContextProviding | 空会话的 prepareContext 返回空消息和零估算 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `prepareContextWithEmptyConversation` |
 | 31 | LLMContextProviding | 透传 Provider 对空会话返回空消息 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `passthroughEmptyConversation` |
+| 32 | LLMAuxiliaryUsage | 用途枚举暴露两个 rawValue 并可编解码往返 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `auxiliaryPurposeCasesAndCodable` |
+| 33 | LLMAuxiliaryUsage | 用量记录保存全部声明字段 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `usageEntryStoresAllDeclaredFields` |
+| 34 | LLMAuxiliaryUsage | 用量记录的可选字段默认缺省 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `usageEntryOptionalFieldsDefaultToNil` |
+| 35 | LLMAuxiliaryUsage | spentTokens 在输入输出皆缺时为 nil，单侧缺失时按零补齐 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `spentTokensHandlesMissingCounts` |
+| 36 | LLMAuxiliaryUsage | 用量记录相等性覆盖全部字段 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `usageEntryEquatable` |
+| 37 | LLMAuxiliaryUsage | 供应商上报用量时直接采用且不标记为估算 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `entryFromResponsePrefersReportedUsage` |
+| 38 | LLMAuxiliaryUsage | 供应商未上报用量时回退到调用方估算值并标记为估算 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `entryFromResponseFallsBackToEstimates` |
+| 39 | LLMAuxiliaryUsage | 既无上报也无估算时保留 nil，不伪造零值 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `entryFromResponseWithoutEstimatesKeepsNil` |
+| 40 | LLMAuxiliaryUsage | 仅上报输入用量时即视为已上报，输出保留 nil | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `entryFromResponseWithInputOnly` |
+| 41 | LLMAuxiliaryUsage | 仅上报输出用量时即视为已上报，输入保留 nil | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `entryFromResponseWithOutputOnly` |
+| 42 | LLMAuxiliaryUsage | 聚合按用途顺序统计调用数、已消耗 token 与估算/不可用标记 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `overheadSummarizesByPurpose` |
+| 43 | LLMAuxiliaryUsage | 聚合跳过没有任何记录的用途，空输入返回空数组 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `overheadSummarizeSkipsMissingPurposes` |
+| 44 | LLMAuxiliaryUsage | 全部用量不可用时 spentTokens 为 nil 且不标记为估算 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `overheadSummarizeWithAllUnavailableUsage` |
+| 45 | LLMAuxiliaryUsage | 聚合结果保存全部声明字段并可比较 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `overheadStoresDeclaredFields` |
+| 46 | LLMAuxiliaryUsage | 压缩目标水位按比例计算并有下限 | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `compactionTargetTokensUsesRatioAndFloor` |
+| 47 | LLMAuxiliaryUsage | 默认上报钩子为空实现，不影响后续上下文准备 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `defaultReportHooksAreNoops` |
 
-> 说明：全部 **31 条场景**已在本包 `swift test` 中实跑通过。
+> 说明：全部 **47 条场景**已在本包 `swift test` 中实跑通过。
 > 用例名与描述取自 `Tests/` 下的真实 `@Test` 声明，改动测试时须同步本表。
 
 ## 覆盖率统计
 
-- P0: 已覆盖 4 / 4
-- P1: 已覆盖 18 / 18
-- P2: 已覆盖 9 / 9
-- **合计: 31 / 31**（仅表示清单场景，非源码覆盖率）
+- P0: 已覆盖 7 / 7
+- P1: 已覆盖 29 / 29
+- P2: 已覆盖 11 / 11
+- **合计: 47 / 47**（仅表示清单场景，非源码覆盖率）
+
+### 源码行覆盖率（`swift test --enable-code-coverage`）
+
+| 文件 | 总行数 | 未覆盖行数 | 行覆盖率 | 函数覆盖率 |
+|------|--------|------------|----------|------------|
+| `Sources/ProviderLLMContext/LLMAuxiliaryUsage.swift` | 79 | 0 | 100.0% | 100.0% |
+| `Sources/ProviderLLMContext/LLMContextProviding.swift` | 105 | 0 | 100.0% | 100.0% |
+| **合计** | **184** | **0** | **100.0%** | **100.0%** |
+
+- 补测前: 184 行 / 84 行未覆盖 / 54.3%
+- 补测后: 184 行 / 0 行未覆盖 / 100.0%
 
 ## 优先级说明
 
-- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（4 条）
-- **P1**: 其余功能性用例（18 条）
-- **P2**: 稳定常量、占位、文案、空集合等边界用例（9 条）
+- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（7 条）
+- **P1**: 其余功能性用例（29 条）
+- **P2**: 稳定常量、占位、文案、空集合等边界用例（11 条）
 
 ## 跨平台说明
 
 - Package 声明: macOS 14+, iOS 17+
-- 31 条用例位于 `Tests/`，需在目标平台执行 `swift test`
+- 47 条用例位于 `Tests/`，需在目标平台执行 `swift test`
 
 ## 测试执行
 

@@ -5,7 +5,7 @@
 ProviderMessageSender Lumi 编辑器 Provider。
 
 平台: macOS 14+, iOS 17+
-测试文件: 3 个，用例总数: 26
+测试文件: 5 个，用例总数: 44
 
 ## 公开 API
 
@@ -24,6 +24,8 @@ ProviderMessageSender Lumi 编辑器 Provider。
 
 - **DefaultMessageSender 回合中再发送的守门**（9 条）：由 `suspendedTurnQueuesNextMessage`、`externallyDrivenTurnQueuesNextMessage` 等用例锁定；改动该模块时优先跑对应测试文件。
 - **ProviderMessageSender**（4 条）：由 `commitsCollapsedBlocksIntoMetadata`、`rebasesCollapsedBlocksAfterTrim` 等用例锁定；改动该模块时优先跑对应测试文件。
+- **DefaultMessageSender 观察者与取消分支**（14 条）：由 `sendingStateObserverReceivesChanges`、`cancellingPendingMessageUpdatesQueue`、`cancelCurrentRequestWithSenderWorkSynthesizesCancelledEvent` 等用例锁定发送状态观察者生命周期、附件挂起池移除、待发队列取消、回合取消与 AgentLoop 事件映射。
+- **MessageSendingProviding 默认实现**（4 条）：由 `defaultAttachmentReadGateIsNoop`、`defaultObserverRegistrationReturnsNoopHandle`、`defaultCollapsedBlockCommitsForwardToLegacyOverloads` 等用例锁定协议扩展默认实现（附件读取门禁为空、空观察者句柄、折叠块提交退化为旧重载）。
 - **DefaultMessageSender 附件读取门禁**（3 条）：由 `attachmentReadCountTracksBeginAndEnd`、`waitResumesWhenLastReadEnds`、`waitReturnsImmediatelyWhenIdle` 锁定；改动该模块时优先跑对应测试文件。
 
 ## 测试用例清单
@@ -56,27 +58,46 @@ ProviderMessageSender Lumi 编辑器 Provider。
 | 24 | DefaultMessageSender 附件读取门禁 | 附件读取计数随 begin / end 增减，多余的 end 不会变负 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `attachmentReadCountTracksBeginAndEnd` |
 | 25 | DefaultMessageSender 附件读取门禁 | 最后一个附件读取结束时唤醒等待中的发送入口 | 一次在途读取 + 等待任务 | `endAttachmentRead()` 后等待任务恢复 | 结束前未恢复，结束后恢复 | P0 | ✅ 已覆盖 | `waitResumesWhenLastReadEnds` |
 | 26 | DefaultMessageSender 附件读取门禁 | 没有在途读取时等待立即返回 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `waitReturnsImmediatelyWhenIdle` |
+| 27 | DefaultMessageSender 观察者与取消分支 | 发送状态观察者收到 isSending 变化 | 已注册发送状态观察者 | 执行 resumeTurn（isSending 先 true 后 false） | 观察者依次收到 true、false | P1 | ✅ 已覆盖 | `sendingStateObserverReceivesChanges` |
+| 28 | DefaultMessageSender 观察者与取消分支 | 注销后的发送状态观察者不再收到通知，且重复注销无副作用 | 已注册并注销观察者（连续 cancel 两次） | 执行 resumeTurn | 不再收到任何通知，且不崩溃 | P1 | ✅ 已覆盖 | `cancelledSendingStateObserverStopsReceiving` |
+| 29 | DefaultMessageSender 观察者与取消分支 | 通知过程中被注销的观察者不会被调用 | 先注册的观察者在回调里注销后注册的观察者 | 执行 resumeTurn | 后注册观察者收到 0 次通知 | P1 | ✅ 已覆盖 | `observerCancelledDuringNotificationIsSkipped` |
+| 30 | DefaultMessageSender 观察者与取消分支 | 令牌释放后自动停止接收 | 观察者令牌被置为 nil（仅弱引用残留） | 执行 resumeTurn | 不再收到通知，弱引用条目被清理 | P1 | ✅ 已覆盖 | `releasedSendingStateObserverIsDropped` |
+| 31 | DefaultMessageSender 观察者与取消分支 | 移除图片附件仅在命中时发出变更通知 | 挂起池内有一条图片附件 | 移除该附件，再移除一个不存在的 id | 附件清空；attachmentsChanged 共 2 次（新增 + 命中移除），未命中不通知 | P1 | ✅ 已覆盖 | `removingImageAttachmentNotifiesOnlyWhenRemoved` |
+| 32 | DefaultMessageSender 观察者与取消分支 | 移除文件附件仅在命中时发出变更通知 | 挂起池内有一条文件附件 | 移除该附件，再移除一个不存在的 id | 附件清空；attachmentsChanged 共 2 次，未命中不通知 | P1 | ✅ 已覆盖 | `removingFileAttachmentNotifiesOnlyWhenRemoved` |
+| 33 | DefaultMessageSender 观察者与取消分支 | 取消待发消息会更新队列并发出通知 | 回合运行中，队列里有两条待发消息 | 对未知会话取消；再依次取消队首与队尾 | 未知会话不通知；取消队首后剩余一条；取消队尾后队列条目整体删除；每次取消都通知 | P1 | ✅ 已覆盖 | `cancellingPendingMessageUpdatesQueue` |
+| 34 | DefaultMessageSender 观察者与取消分支 | 排空队列时保留尚未发出的条目 | 回合运行中，队列里有两条待发消息 | 回合到达终态触发排空 | 第一条落库，队列保留第二条 | P1 | ✅ 已覆盖 | `drainingQueueKeepsRemainingEntries` |
+| 35 | DefaultMessageSender 观察者与取消分支 | 显式指定其他会话时提交会切换选中会话 | 已创建两个会话，当前选中第二个 | 显式指定第一个会话提交消息 | 选中会话切换为第一个，消息落进第一个会话 | P1 | ✅ 已覆盖 | `explicitConversationBecomesSelection` |
+| 36 | DefaultMessageSender 观察者与取消分支 | AgentLoop 事件映射到发送器观察者事件 | 已注册发送器观察者 | 依次投递 started/toolCallsReceived/llmResponseReceived/cancelled/failed | 过程事件不产生通知；cancelled 映射为 turnCompleted(.cancelled)，failed 映射为 turnFailed(reason) | P1 | ✅ 已覆盖 | `agentLoopEventsNotifySenderObservers` |
+| 37 | DefaultMessageSender 观察者与取消分支 | 没有选中会话时取消是无操作 | 会话管理器没有选中会话 | 调用 cancelCurrentRequest | 直接返回，isSending 保持 false | P1 | ✅ 已覆盖 | `cancelCurrentRequestWithoutSelectionIsNoop` |
+| 38 | DefaultMessageSender 观察者与取消分支 | 会话空闲且没有在途回合时取消是无操作 | 有选中会话但没有任何在途回合 | 调用 cancelCurrentRequest | 不产生任何事件，isSending 保持 false | P1 | ✅ 已覆盖 | `cancelCurrentRequestWithIdleSessionIsNoop` |
+| 39 | DefaultMessageSender 观察者与取消分支 | 外部拉起的回合期间取消不合成事件，队列保持不动 | AgentLoop 处于 running，发送器没有账本条目，队列有一条消息 | 调用 cancelCurrentRequest | 不合成 cancelled 事件，待发队列原样保留 | P1 | ✅ 已覆盖 | `cancelCurrentRequestWithExternalAgentTurnKeepsQueue` |
+| 40 | DefaultMessageSender 观察者与取消分支 | 发送器有在途回合时取消会合成 cancelled 事件并清空账本 | 消息已提交但回合跟踪任务尚未调度 | 调用 cancelCurrentRequest | 发出 turnCompleted(.cancelled)，isSending 归位，队列按终态排空 | P1 | ✅ 已覆盖 | `cancelCurrentRequestWithSenderWorkSynthesizesCancelledEvent` |
+| 41 | MessageSendingProviding 默认实现 | 默认实现：不跟踪附件读取 | 只实现协议必需成员的最小发送器 | 调用 pendingAttachmentReadCount / begin / end / waitForAttachmentReads | 计数恒为 0，等待立即返回 | P2 | ✅ 已覆盖 | `defaultAttachmentReadGateIsNoop` |
+| 42 | MessageSendingProviding 默认实现 | 默认实现：观察者注册返回空句柄且可注销 | 只实现协议必需成员的最小发送器 | 注册观察者并连续 cancel 两次 | 回调永不触发，重复 cancel 无副作用 | P2 | ✅ 已覆盖 | `defaultObserverRegistrationReturnsNoopHandle` |
+| 43 | MessageSendingProviding 默认实现 | 默认实现：携带折叠块的提交退化为无折叠块提交 | 只实现协议必需成员的最小发送器 | 调用带 collapsedBlocks 的同步与后台提交重载 | 转发到不带折叠块的重载，内容被记录且返回有效提交结果 | P1 | ✅ 已覆盖 | `defaultCollapsedBlockCommitsForwardToLegacyOverloads` |
+| 44 | MessageSendingProviding 默认实现 | 提交结果与待发消息条目的取值 | — | 读取 wasQueued 与 PendingChatMessage 各字段 | userMessageID 为 nil 时 wasQueued 为 true；待发条目默认附件与折叠块为空 | P2 | ✅ 已覆盖 | `commitAndPendingMessageValues` |
 
-> 说明：全部 **26 条场景**已在本包 `swift test` 中实跑通过。
+> 说明：全部 **44 条场景**已在本包 `swift test` 中实跑通过。
 > 用例名与描述取自 `Tests/` 下的真实 `@Test` 声明，改动测试时须同步本表。
 
 ## 覆盖率统计
 
 - P0: 已覆盖 3 / 3
-- P1: 已覆盖 23 / 23
-- P2: 已覆盖 0 / 0
-- **合计: 26 / 26**（仅表示清单场景，非源码覆盖率）
+- P1: 已覆盖 38 / 38
+- P2: 已覆盖 3 / 3
+- **合计: 44 / 44**（仅表示清单场景，非源码覆盖率）
+- 源码行覆盖率：`swift test --enable-code-coverage` 实测 `Sources/ProviderMessageSender` 共 697 行，未覆盖 50 行，行覆盖率 92.8%（函数覆盖率 77.8%）。剩余未覆盖行全部是 `Self.verbose == false` 的日志正文，运行时不可达。
 
 ## 优先级说明
 
-- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（2 条）
-- **P1**: 其余功能性用例（22 条）
-- **P2**: 稳定常量、占位、文案、空集合等边界用例（0 条）
+- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（3 条）
+- **P1**: 其余功能性用例（38 条）
+- **P2**: 稳定常量、占位、文案、空集合等边界用例（3 条）
 
 ## 跨平台说明
 
 - Package 声明: macOS 14+, iOS 17+
-- 24 条用例位于 `Tests/`，需在目标平台执行 `swift test`
+- 44 条用例位于 `Tests/`，需在目标平台执行 `swift test`
 
 ## 测试执行
 

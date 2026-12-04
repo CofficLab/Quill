@@ -2,10 +2,13 @@
 
 ## 包概述
 
-ProviderLifecycleHooks Lumi 编辑器 Provider。
+ProviderLifecycleHooks Lumi 生命周期钩子 Provider 实现包，提供回合与工具执行各钩子点的注册、串行/广播触发、revision 推进与句柄取消。
 
 平台: macOS 14+, iOS 17+
-测试文件: 1 个，用例总数: 7
+测试文件: 2 个，用例总数: 13
+
+核心组件（源码目录）:
+- `ProviderLifecycleHooks/`
 
 ## 公开 API
 
@@ -13,45 +16,59 @@ ProviderLifecycleHooks Lumi 编辑器 Provider。
 
 - `DefaultLifecycleHooksProvider`
 - `LifecycleHookPoint`
+- `WillSendToLLMContext`
+- `DidReceiveLLMResponseContext`
+- `TurnLifecycleContext`
+- `TurnEndReason`
+- `ToolExecutionContext`
+- `LifecycleHookHandle`
+- `LifecycleHooksProviding`
 
 ## 关键行为契约（实现约定，非协议要求）
 
 按测试模块归纳，改动对应模块时须保持既有断言成立:
 
-- **综合**（7 条）：由 `testWillSendToLLMChain`、`testNotifyTurnFinished`、`testEmptyHooksPassthrough` 等用例锁定；改动该模块时优先跑对应测试文件。
+- **LifecycleHooksCoverage**（6 条）：由 `didReceiveLLMResponseBroadcasts`、`contextsCarryOptionalFields`、`defaultTriggerMethodsAreNoops` 等用例锁定；锁定 didReceiveLLMResponse 广播、各上下文可选字段、协议扩展默认空实现、注册顺序广播、钩子点枚举与句柄取消的独立性；改动该模块时优先跑对应测试文件。
+- **ProviderLifecycleHooks**（7 条）：由 `testWillSendToLLMChain`、`testNotifyTurnFinished`、`testEmptyHooksPassthrough` 等用例锁定；改动该模块时优先跑对应测试文件。
 
 ## 测试用例清单
 
 | ID | 类别 | 描述 | 前置条件 | 操作步骤 | 预期结果 | 优先级 | 状态 | 测试方法 |
 |----|------|------|----------|----------|----------|------|------|----------|
-| 1 | 综合 | willSendToLLM 串行执行钩子链 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `testWillSendToLLMChain` |
-| 2 | 综合 | notifyTurnFinished 触发所有注册钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `testNotifyTurnFinished` |
-| 3 | 综合 | 无钩子时 runWillSendToLLM 原样返回 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `testEmptyHooksPassthrough` |
-| 4 | 综合 | willSendToLLM 注册句柄可以取消单个钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `testWillSendToLLMHookCanBeCancelled` |
-| 5 | 综合 | 注册与取消钩子都会推进 revision | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `revisionIncrementsOnAddAndCancel` |
-| 6 | 综合 | notifyTurnStarted 触发所有注册钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `notifyTurnStartedBroadcasts` |
-| 7 | 综合 | willExecuteTool 与 didExecuteTool 均广播给所有钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `toolHooksBroadcast` |
+| 1 | LifecycleHooksCoverage | didReceiveLLMResponse 注册与广播 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `didReceiveLLMResponseBroadcasts` |
+| 2 | LifecycleHooksCoverage | 各上下文保留可选字段 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `contextsCarryOptionalFields` |
+| 3 | LifecycleHooksCoverage | 协议扩展提供默认的空操作触发方法 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `defaultTriggerMethodsAreNoops` |
+| 4 | LifecycleHooksCoverage | 各通知按注册顺序串行广播 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `broadcastsInRegistrationOrder` |
+| 5 | LifecycleHooksCoverage | 钩子点枚举覆盖全部生命周期 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `hookPointsAreDeclared` |
+| 6 | LifecycleHooksCoverage | 取消未生效的钩子句柄不改变已有钩子链 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `cancellingHandleOnlyRemovesItsOwnHook` |
+| 7 | ProviderLifecycleHooks | willSendToLLM 串行执行钩子链 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `testWillSendToLLMChain` |
+| 8 | ProviderLifecycleHooks | notifyTurnFinished 触发所有注册钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `testNotifyTurnFinished` |
+| 9 | ProviderLifecycleHooks | 无钩子时 runWillSendToLLM 原样返回 | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `testEmptyHooksPassthrough` |
+| 10 | ProviderLifecycleHooks | willSendToLLM 注册句柄可以取消单个钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `testWillSendToLLMHookCanBeCancelled` |
+| 11 | ProviderLifecycleHooks | 注册与取消钩子都会推进 revision | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `revisionIncrementsOnAddAndCancel` |
+| 12 | ProviderLifecycleHooks | notifyTurnStarted 触发所有注册钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `notifyTurnStartedBroadcasts` |
+| 13 | ProviderLifecycleHooks | willExecuteTool 与 didExecuteTool 均广播给所有钩子 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `toolHooksBroadcast` |
 
-> 说明：全部 **7 条场景**已在本包 `swift test` 中实跑通过。
+> 说明：全部 **13 条场景**已在本包 `swift test` 中实跑通过。
 > 用例名与描述取自 `Tests/` 下的真实 `@Test` 声明，改动测试时须同步本表。
 
 ## 覆盖率统计
 
 - P0: 已覆盖 0 / 0
-- P1: 已覆盖 6 / 6
-- P2: 已覆盖 1 / 1
-- **合计: 7 / 7**（仅表示清单场景，非源码覆盖率）
+- P1: 已覆盖 10 / 10
+- P2: 已覆盖 3 / 3
+- **合计: 13 / 13**（仅表示清单场景，非源码覆盖率）
 
 ## 优先级说明
 
 - **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（0 条）
-- **P1**: 其余功能性用例（6 条）
-- **P2**: 稳定常量、占位、文案、空集合等边界用例（1 条）
+- **P1**: 其余功能性用例（10 条）
+- **P2**: 稳定常量、占位、文案、空集合等边界用例（3 条）
 
 ## 跨平台说明
 
 - Package 声明: macOS 14+, iOS 17+
-- 7 条用例位于 `Tests/`，需在目标平台执行 `swift test`
+- 13 条用例位于 `Tests/`，需在目标平台执行 `swift test`
 
 ## 测试执行
 

@@ -5,6 +5,9 @@
 KitShell 是可复用的异步 Shell 命令执行工具包，封装 Foundation `Process`，
 提供 async/await API、流式输出回调、超时与取消、进程树终止与结构化结果。
 
+平台: macOS 14+, iOS 17+
+测试文件: 6 个，用例总数: 95
+
 核心组件:
 - `ShellExecutor` - 执行入口（`execute` / `executeStreaming` /
   `executeStreamingWithBackgroundHandoff` / `findCommand` / `findCommandSync`）
@@ -170,8 +173,35 @@ KitShell 是可复用的异步 Shell 命令执行工具包，封装 Foundation `
 | 67 | UTF-8 解码 | 解码器遇到非法字节不得卡死，后续合法输入仍能解出 | 喂入非法字节 FF 与合法 A | decode 后再喂合法串 | 非法字节替换为 U+FFFD，后续正常解出 | P0 | ✅ 已覆盖 | `decoderDoesNotStallOnInvalidBytes` |
 | 68 | UTF-8 解码 | 解码器逐字节喂入多字符仍拼出完整文本 | 把「😀ok」逐字节 decode | 循环 decode + flush | 拼接结果 == 😀ok | P1 | ✅ 已覆盖 | `decoderHandlesManyChunksAndMultipleCharacters` |
 | 69 | UTF-8 解码 | 解码器保留拆分字符前的 ASCII 前缀，只缓冲不完整尾部 | 喂 a+F0，再喂 9F 98 80+b | decode 两次 | 第一次「a」，第二次「😀b」 | P1 | ✅ 已覆盖 | `decoderPreservesAsciiAroundSplitCharacter` |
+| 70 | 本地化 | `KitShellLocalization` 未命中时回退到 key | — | 调用 `string(key:bundle:locale:)` | 返回原始 key，不为空 | P2 | ✅ 已覆盖 | `localizationFallsBackToKey` |
+| 71 | 流式 | 命令串 `executeStreaming` 省略可选回调时走默认实现 | 只传 `onOutput` | 执行同时写 stdout/stderr 的命令 | 两路输出正确，默认回调不崩溃 | P1 | ✅ 已覆盖 | `commandStreamingUsesDefaultCallbacks` |
+| 72 | 流式 | 显式可执行文件 `executeStreaming` 省略可选回调时走默认实现 | 只传 `onOutput` | 同上 | 两路输出正确 | P1 | ✅ 已覆盖 | `executableStreamingUsesDefaultCallbacks` |
+| 73 | 后台交接 | 命令串后台交接省略可选回调时走默认实现 | 只传 `onOutput` | 执行同时写两路的命令 | 返回 `.completed`，两路输出正确 | P1 | ✅ 已覆盖 | `commandHandoffUsesDefaultCallbacks` |
+| 74 | 后台交接 | 显式可执行文件后台交接省略全部回调时走默认实现 | 不传任何回调 | 同上 | 返回 `.completed`，两路输出正确 | P1 | ✅ 已覆盖 | `executableHandoffUsesDefaultCallbacks` |
+| 75 | 流式 UTF-8 | `executeStreaming` 在 EOF 时 flush 残缺尾字节 | 命令末尾写不完整 UTF-8 | 收集 `onOutput`/`onError` | 实时文本以 U+FFFD 收尾，不丢字节 | P0 | ✅ 已覆盖 | `streamingFlushesIncompleteTrailingBytes` |
+| 76 | 后台交接 | 后台交接在完成路径上 flush 残缺尾字节 | 同上 | 收集回调 | 实时文本以 U+FFFD 收尾 | P0 | ✅ 已覆盖 | `handoffFlushesIncompleteTrailingBytes` |
+| 77 | 超时 | `executeStreaming` 超时抛 `.timeout` | `timeout` 极短 | 执行 `sleep` | 抛 `.timeout`，携带 command 与 seconds | P0 | ✅ 已覆盖 | `streamingTimeoutThrows` |
+| 78 | 取消 | `executeStreaming` 启动前取消抛 `.cancelled` | 取消先于 `Process.run()` | 等待结果 | 抛 `.cancelled`，不挂起 | P1 | ✅ 已覆盖 | `streamingCancellationThrows` |
+| 79 | 错误 | `executeStreaming` 非零退出码抛 `.commandFailed` | 默认 `throwsOnError = true` | 执行 `exit 3` | 抛 `.commandFailed`，携带 exitCode/stdout/stderr | P0 | ✅ 已覆盖 | `streamingCommandFailureThrows` |
+| 80 | 错误 | 后台交接完成路径非零退出码抛 `.commandFailed` | 默认 `throwsOnError = true` | 执行 `exit 5` | 抛 `.commandFailed`，携带 exitCode/stderr | P0 | ✅ 已覆盖 | `handoffCommandFailureThrows` |
+| 81 | 查找 | `findCommand` 在底层执行被取消时返回 nil | 当前任务已取消 | 调用 `findCommand` | 返回 nil 而非抛出 | P1 | ✅ 已覆盖 | `findCommandReturnsNilWhenExecutionIsCancelled` |
+| 82 | 选项 | `terminatesProcessTree = false` 时不创建进程组 | 选项关闭 | 执行短命令 | 正常返回，无进程组登记 | P2 | ✅ 已覆盖 | `disablingProcessTreeSkipsProcessGroup` |
+| 83 | 后台交接 | 已交接后预算到期不再重复交接 | `handsOffImmediately` + `timeout` | 等待预算到期 | 仍返回 `.backgrounded`，进程不被误杀 | P0 | ✅ 已覆盖 | `secondHandoffAfterImmediateHandoffReturnsNil` |
+| 84 | 超时 | 非交接 API 上显式交接后预算到期不终止进程 | `handsOffImmediately` + `timeout` | `executeStreaming` | 抛 `.timeout`，后台进程不被二次终止 | P1 | ✅ 已覆盖 | `timeoutAfterHandoffOnNonHandoffAPIIsIgnored` |
+| 85 | 超时 | 忽略 SIGTERM 的进程在宽限期后被 SIGKILL | 命令 `trap '' TERM` | 超时后等待宽限期 | 进程最终被强杀，无残留 | P0 | ✅ 已覆盖 | `processIgnoringSigtermIsKilledAfterGracePeriod` |
+| 86 | 后台交接 | 预算与显式交接同时到期时的竞态 | `timeout = 0` | 循环执行并回收句柄 | 不崩溃、不重复交接、不残留进程 | P1 | ✅ 已覆盖 | `timeoutRacingImmediateHandoff` |
+| 87 | 超时 | 非交接 API 上预算与显式交接竞态 | `timeout = 0` | 循环执行 | 不崩溃、不残留进程 | P1 | ✅ 已覆盖 | `timeoutRacingImmediateHandoffOnNonHandoffAPI` |
+| 88 | 取消 | 取消落在进程已启动但未登记进程组的窗口 | 递增延迟取消 | 循环执行 | 不崩溃、不残留进程 | P2 | ✅ 已覆盖 | `cancellationLandingRightAfterLaunch` |
+| 89 | UTF-8 解码 | 解码器正确解出两字节序列 | 喂 `C3 A9` | decode | 返回「é」 | P1 | ✅ 已覆盖 | `decodesTwoByteSequence` |
+| 90 | UTF-8 解码 | 两字节序列跨 chunk 拆分时拼接 | 先 `C3` 再 `A9` | decode 两次 | 第一次 nil，第二次「é」 | P1 | ✅ 已覆盖 | `joinsTwoByteSequenceSplitAcrossChunks` |
+| 91 | UTF-8 解码 | 续字节非法时输出 U+FFFD 并从下一字节重新同步 | 喂 `E4 41 42` | decode | 返回 U+FFFD + `AB`，流不卡死 | P0 | ✅ 已覆盖 | `invalidContinuationEmitsReplacementAndResyncs` |
+| 92 | UTF-8 解码 | 过长编码被替换 | 喂 `C0 80` | decode | 每个非法字节一个 U+FFFD | P1 | ✅ 已覆盖 | `overlongEncodingIsReplaced` |
+| 93 | UTF-8 解码 | 代理区码点被替换 | 喂 `ED A0 80` | decode | 全部替换为 U+FFFD，不产生代理标量 | P1 | ✅ 已覆盖 | `surrogateIsReplaced` |
+| 94 | UTF-8 解码 | 超出 Unicode 范围的四字节序列被替换 | 喂 `F7 BF BF BF` | decode | 全部替换为 U+FFFD | P1 | ✅ 已覆盖 | `outOfRangeScalarIsReplaced` |
+| 95 | UTF-8 解码 | EOF 时残缺序列被替换且只 flush 一次 | 喂 `E4 B8` 后连续 flush 两次 | decode + flush ×2 | 第一次返回 U+FFFD，第二次 nil | P1 | ✅ 已覆盖 | `flushReplacesIncompleteSequence` |
 
-> 说明：全部 **69 条场景**（7 个 suite）已在 macOS 上实跑通过。
+> 说明：全部 **95 条场景**（9 个 suite）已在 macOS 上实跑通过。
+> 测试文件: 6 个，用例总数: 95。
 >
 > 本套件的价值集中在**故障复现而非功能断言**，三条易错约定已在用例里显式锁定：
 > - **管道 fd 泄漏的真实形态是「同 pool 内同步反复创建」**（ID 46）：不显式关闭时，
@@ -191,25 +221,66 @@ KitShell 是可复用的异步 Shell 命令执行工具包，封装 Foundation `
 
 ## 覆盖率统计
 
-- P0: 已覆盖 37 / 37
-- P1: 已覆盖 23 / 23
-- P2: 已覆盖 9 / 9
-- **合计: 69 / 69**（仅表示清单场景，非源码覆盖率）
+- P0: 已覆盖 45 / 45
+- P1: 已覆盖 38 / 38
+- P2: 已覆盖 12 / 12
+- **合计: 95 / 95**（仅表示清单场景，非源码覆盖率）
+
+### 源码行覆盖率（`swift test --enable-code-coverage` + `xcrun llvm-cov report`）
+
+| 文件 | 行覆盖（补测前） | 行覆盖（补测后） | 未覆盖行（后） |
+|------|------------------|------------------|----------------|
+| `ShellExecutor.swift` | 94.45% | 98.63% | 16 |
+| `StreamingUTF8Decoder.swift` | 92.68% | 100.00% | 0 |
+| `KitShellLocalization.swift` | 0.00% | 100.00% | 0 |
+| `ShellTypes.swift` | 100.00% | 100.00% | 0 |
+| `ProcessPipeCleanup.swift` | 100.00% | 100.00% | 0 |
+| **自身 Sources 合计** | **94.4%（74 行未覆盖）** | **98.8%（16 行未覆盖）** | — |
+
+剩余 16 行未覆盖的成因（均已确认为不可达或需真实竞态）：
+
+- `ShellExecutor.swift:372` —— 后台交接 API 的完成路径上 `result.timedOut` 恒为 false
+  （`allowsBackgroundHandoff` 为 true 时超时只会走交接分支，而交接成功会提前 return）。
+- `ShellExecutor.swift:577-578` —— `timeout()` 的 `guard !finished` 早退分支；
+  `complete()` / `handoffToBackground()` 都会先 `timeoutItem?.cancel()`，只有 work item
+  已经开始执行时才可能命中。
+- `ShellExecutor.swift:596-599` —— `cancel()` 在交接之后的早退分支；
+  `withTaskCancellationHandler` 在操作返回后即注销 `onCancel`，窗口极窄。
+- `ShellExecutor.swift:869-870` / `878-879` —— `kill(-processGroupID, …)`；
+  **疑似缺陷**：Foundation 的 `posix_spawn` 已把子进程放进自己的进程组，
+  因此 `setpgid(pid, pid)` 恒返回 EPERM，`processGroupID` 永远为 nil，
+  `terminatesProcessTree` 实际不生效（见下方「疑似缺陷」）。
+- `ShellExecutor.swift:921` —— `drainPipe` 的函数结尾；`while true` 循环内每条路径都 return，
+  结尾不可达。
+
+### 疑似缺陷（未修改生产代码，仅记录）
+
+- **`terminatesProcessTree` 是空操作**：`runProcess` 用
+  `setpgid(pid, pid) == 0 ? pid : nil` 记录进程组，但 macOS 上 Foundation 的
+  `Process.run()` 通过 `posix_spawn(POSIX_SPAWN_SETPGROUP)` 已经让子进程成为自己进程组的
+  leader，随后父进程再调用 `setpgid(pid, pid)` 恒失败（EPERM）。实测
+  `BackgroundShellHandle.processGroupIdentifier` 恒为 nil，而 `getpgid(pid) == pid`。
+  因此 `terminate()` 里的 `kill(-processGroupID, SIGTERM/SIGKILL)` 永不执行，
+  进程树终止退化为「只杀直接子进程 + 宽限期后 SIGKILL 该 pid」。
+  既有的 ID 15/30/55 之所以仍然通过，是因为被测 shell 在收到 SIGTERM 时自行带走了
+  后台作业，而非依赖进程组广播。ID 82 只锁定了「关闭该选项时的当前行为」。
 
 ## 优先级说明
 
 - **P0**: 输出与退出码正确性、环境 PATH 保留、异常与非法可执行、超时语义（含
   `throwsOnError` 交互）、进程树终止、输出上限与截断边界、fd 泄漏根因与端到端验证、
-  流式 UTF-8 跨 chunk 不丢字
+  流式 UTF-8 跨 chunk 不丢字（45 条）
 - **P1**: 管道/多级管道、shell 选择、工作目录与相对路径、自定义环境、流式回调、
-  取消时序、`findCommand`、UTF-8 解码器边界
-- **P2**: 空追加边界、`duration` 记录、shell 别名、五个错误描述的文案
+  取消时序、`findCommand`、UTF-8 解码器边界（38 条）
+- **P2**: 空追加边界、`duration` 记录、shell 别名、五个错误描述的文案、
+  本地化回退、进程组开关、取消时序窗口（12 条）
 
 ## 跨平台说明
 
-- Package 声明 macOS 14+（`Package.swift` 未声明 iOS），**全部用例为 macOS 专属**：
-  `ProcessPipeCleanup` / `PipeFDProbe` 直接调用 Darwin 的 `proc_pidinfo(PROC_PIDLISTFDS)`，
-  iOS 上不可用
+- Package 声明: macOS 14+, iOS 17+
+- **fd 相关用例为 macOS 专属**：`ProcessPipeCleanup` / `PipeFDProbe` 直接调用 Darwin 的
+  `proc_pidinfo(PROC_PIDLISTFDS)`，iOS 上不可用。`ProcessPipeLeakTests` 与
+  `FDExhaustionImpactTests` 合计 6 条用例只能在 macOS 执行
 - `ShellExecutor` / `ShellResult` / `ShellOptions` / `ShellError` 为纯 Foundation 逻辑，
   跨平台行为一致
 - fd 泄漏相关用例标记 `.serialized`：它们测量的是**进程级** fd 水位，

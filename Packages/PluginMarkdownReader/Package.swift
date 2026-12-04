@@ -39,5 +39,11 @@ let package = Package(
                 .product(name: "ProviderAgentRules", package: "LumiProviders"),
             ]
         ),
+        .testTarget(
+            name: "PluginMarkdownReaderTests",
+            dependencies: ["PluginMarkdownReader"],
+            path: "Tests",
+            exclude: ["TestPlan.md"]
+        ),
     ]
 )

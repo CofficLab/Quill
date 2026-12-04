@@ -124,7 +124,7 @@ class TreeSitterLargeFilePerformanceTests: XCTestCase {
             NSRange(location: 0, length: content.count)   // 全文件
         ]
         
-        for (index, range) in ranges.enumerated() {
+        for (_, range) in ranges.enumerated() {
             measureFirstIteration {
                 let expectation = XCTestExpectation(description: "Highlight query")
                 
@@ -174,7 +174,7 @@ class TreeSitterLargeFilePerformanceTests: XCTestCase {
             NSRange(location: 10000, length: 0),  // 插入
         ]
         
-        for (index, range) in editLocations.enumerated() {
+        for (_, range) in editLocations.enumerated() {
             measureFirstIteration {
                 let expectation = XCTestExpectation(description: "Apply edit")
                 

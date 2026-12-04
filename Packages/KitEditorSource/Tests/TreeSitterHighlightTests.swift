@@ -189,7 +189,6 @@ private final class MockHighlightProvider: HighlightProviding {
     }
 }
 
-@MainActor
 private final class MockThemeAttributesProvider: ThemeAttributesProviding {
     func attributesFor(_ capture: CaptureName?) -> [NSAttributedString.Key: Any] {
         [

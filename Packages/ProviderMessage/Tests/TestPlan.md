@@ -2,10 +2,10 @@
 
 ## 包概述
 
-ProviderMessage 的实现包，包含 6 个主要类型；当前测试覆盖 49 条用例。
+ProviderMessage 的实现包，包含 6 个主要类型；当前测试覆盖 63 条用例。
 
 平台: macOS 14+, iOS 17+
-测试文件: 4 个，用例总数: 49
+测试文件: 6 个，用例总数: 63
 
 ## 公开 API
 
@@ -26,6 +26,8 @@ ProviderMessage 的实现包，包含 6 个主要类型；当前测试覆盖 49 
 - **CollapsedContentChipStyle**（5 条）：由 `keepsTypographyScale`、`splitsTitleAndDetail`、`dropsEmptyDetail` 等用例锁定；改动该模块时优先跑对应测试文件。
 - **UserAttachment**（1 条）：由 `escapesStructureTagsInTextAttachmentBody` 锁定，正文结构标签不得伪造附件。
 - **CompactionAccounting**（5 条）：由 `savedTokensIsOriginalMinusCompacted`、`netTokensIsSavedMinusSpent`、`netTokensNilWhenSpentMissing` 等用例锁定压缩节省/净收益口径，缺失数据不得当零计算。
+- **MessageModelAndManagerCoverage**（9 条）：由 `messageCodableRoundTrip`、`messageDecodesLegacyJSON`、`protocolDefaultSnapshotsAndPaging`、`defaultManagerRemainingApis` 等用例锁定 `Message` / `MessageToolResult` 编解码、`MessageManaging` 默认实现与 `DefaultMessageManager` 分页/工具结果更新语义。
+- **UserAttachmentCoverage**（5 条）：由 `materializeReturnsNilWhenDirectoryIsUnwritable`、`attachmentWithoutTextOrSnapshotRendersPlaceholderOnly`、`extractLatestUserImageAttachments` 等用例锁定快照落盘失败、无法解码的二进制附件与历史附件抽取边界。
 - **综合**（28 条）：由 `lifecycle`、`asyncSnapshot`、`subagentDelegationTimelineDetection` 等用例锁定；改动该模块时优先跑对应测试文件。
 
 ## 测试用例清单
@@ -81,27 +83,42 @@ ProviderMessage 的实现包，包含 6 个主要类型；当前测试覆盖 49 
 | 47 | CompactionAccounting | 节省任一端缺失时为 nil | — | 执行该用例 | 断言成立 | P2 | ✅ 已覆盖 | `savedTokensNilWhenEitherEndMissing` |
 | 48 | 综合 | 子代理委托时间线事件可识别且不回流 LLM | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `subagentDelegationTimelineDetection` |
 | 49 | 综合 | 子代理委托事件仅凭 renderKind 也可识别 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `subagentDelegationDetectionByRenderKind` |
+| 50 | MessageModelAndManagerCoverage | Message 编解码往返保留全部字段 | 构造含全部可选字段的 assistant 消息 | JSONEncoder 编码后 JSONDecoder 解码 | 全部字段（含工具调用、交互状态、token 统计）逐项相等 | P0 | ✅ 已覆盖 | `messageCodableRoundTrip` |
+| 51 | MessageModelAndManagerCoverage | 旧数据缺少可选字段时解码为默认值 | 仅含 id/conversationID/role/content/createdAt 的旧 JSON | JSONDecoder 解码 | metadata 为空、isError 为 false、imageAttachments 为空、toolCalls 为 nil | P1 | ✅ 已覆盖 | `messageDecodesLegacyJSON` |
+| 52 | MessageModelAndManagerCoverage | MessageToolResult 旧数据解码补齐默认值 | 仅含 content 的旧 JSON | JSONDecoder 解码 | duration 为 nil、isError 为 false、交互状态为 nil | P1 | ✅ 已覆盖 | `toolResultDecodesLegacyJSON` |
+| 53 | MessageModelAndManagerCoverage | MessageToolResult 编码会省略缺省的可选字段 | 只含 content 的工具结果 | JSONEncoder 编码并检查键集合 | JSON 只有 content 一个键，且可原样解码 | P2 | ✅ 已覆盖 | `toolResultEncodingOmitsDefaults` |
+| 54 | MessageModelAndManagerCoverage | 工具交互状态与图片附件的取值 | — | 读取 waiting/answered 的 answer 与默认 mimeType | waiting.answer 为 nil、answered 返回答案、默认 mimeType 为 image/png | P2 | ✅ 已覆盖 | `interactionStateAndImageAttachment` |
+| 55 | MessageModelAndManagerCoverage | 协议默认实现：快照、LLM 历史、首条用户消息与分页 | 只实现协议必需成员的最小管理器 + 14 条消息 | 调用 messagesSnapshot/messagesForLLM/firstUserMessage/messagePage | 快照与 LLM 历史等长、跳过空白用户消息、分页排除 tool 消息、未知游标返回空 | P0 | ✅ 已覆盖 | `protocolDefaultSnapshotsAndPaging` |
+| 56 | MessageModelAndManagerCoverage | 协议默认实现：更早消息判定与按日统计占位 | 12 条非 tool 消息 | 调用 hasEarlierMessages 及各 daily* 统计接口 | nil 游标判定为有更早消息、首条/未知游标为 false、统计默认返回空字典 | P1 | ✅ 已覆盖 | `protocolDefaultEarlierMessagesAndAggregates` |
+| 57 | MessageModelAndManagerCoverage | 协议默认实现：空观察者句柄与四参数工具结果更新 | 含一条带工具调用的 assistant 消息 | 注册并注销两种观察者、调用四参数 updateToolCallResult | Noop 句柄可注销；四参数转发时授权状态为 nil 且结果写入成功 | P1 | ✅ 已覆盖 | `protocolDefaultObserversAndToolResult` |
+| 58 | MessageModelAndManagerCoverage | 默认管理器：LLM 历史、分页、更早消息、工具结果与清空 | 13 条消息 + 一条带工具调用的 assistant 消息 | 调用 messagesForLLM/messagePage/hasEarlierMessages/updateToolCallResult/clearMessages | 分页与更早消息判定符合预期；未命中消息或调用时不写入；清空后计数为 0 | P0 | ✅ 已覆盖 | `defaultManagerRemainingApis` |
+| 59 | UserAttachmentCoverage | 快照目录不可写时 materialize 返回 nil | 目标目录的父路径是一个普通文件 | 调用 UserAttachmentSnapshotStore.materialize | 返回 nil，不抛出、不留下半成品目录 | P1 | ✅ 已覆盖 | `materializeReturnsNilWhenDirectoryIsUnwritable` |
+| 60 | UserAttachmentCoverage | 既无文本也无快照路径的附件只渲染占位说明 | 无 textContent、无 base64Data、无 localPath 的附件 | 渲染到 LLM 正文 | 正文含占位说明且不含 Local file path，原文前缀保持不变 | P1 | ✅ 已覆盖 | `attachmentWithoutTextOrSnapshotRendersPlaceholderOnly` |
+| 61 | UserAttachmentCoverage | extractImageAttachments 读取最近一条带图片附件的用户消息 | 历史含多条 user/assistant 消息 | 调用 extractImageAttachments | 返回最新 user 消息的图片附件；无 user 消息或无该 key 时返回空数组；非法 JSON 回退为空 | P1 | ✅ 已覆盖 | `extractLatestUserImageAttachments` |
+| 62 | UserAttachmentCoverage | extractFileAttachments 读取最近一条带文件附件的用户消息 | 历史含带文件附件的 user 消息 | 调用 extractFileAttachments | 返回该附件；空历史或仅 assistant 消息返回空数组 | P2 | ✅ 已覆盖 | `extractLatestUserFileAttachmentsFromHistory` |
+| 63 | UserAttachmentCoverage | 折叠块标识即起始偏移 | 构造折叠块 | 读取 id | id 等于 start | P2 | ✅ 已覆盖 | `collapsedBlockIdentifier` |
 
-> 说明：全部 **49 条场景**已在本包 `swift test` 中实跑通过。
+> 说明：全部 **63 条场景**已在本包 `swift test` 中实跑通过。
 > 用例名与描述取自 `Tests/` 下的真实 `@Test` 声明，改动测试时须同步本表。
 
 ## 覆盖率统计
 
-- P0: 已覆盖 3 / 3
-- P1: 已覆盖 37 / 37
-- P2: 已覆盖 9 / 9
-- **合计: 49 / 49**（仅表示清单场景，非源码覆盖率）
+- P0: 已覆盖 7 / 7
+- P1: 已覆盖 46 / 46
+- P2: 已覆盖 10 / 10
+- **合计: 63 / 63**（仅表示清单场景，非源码覆盖率）
+- 源码行覆盖率：`swift test --enable-code-coverage` 实测 `Sources/ProviderMessage` 共 768 行，未覆盖 12 行，行覆盖率 98.4%（函数覆盖率 94.2%）。
 
 ## 优先级说明
 
-- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（3 条）
-- **P1**: 其余功能性用例（37 条）
-- **P2**: 稳定常量、占位、文案、空集合等边界用例（9 条）
+- **P0**: 描述/名称含崩溃、泄漏、截断、丢失、竞态、超时、必须、不得、重试等失效类信号的用例（7 条）
+- **P1**: 其余功能性用例（46 条）
+- **P2**: 稳定常量、占位、文案、空集合等边界用例（10 条）
 
 ## 跨平台说明
 
 - Package 声明: macOS 14+, iOS 17+
-- 49 条用例位于 `Tests/`，需在目标平台执行 `swift test`
+- 63 条用例位于 `Tests/`，需在目标平台执行 `swift test`
 
 ## 测试执行
 
