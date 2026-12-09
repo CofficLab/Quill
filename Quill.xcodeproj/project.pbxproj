@@ -238,25 +238,25 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		3E7B1C4A5D6E7F8091A2B302 /* PluginDocxEditor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocxEditor; path = Packages/PluginDocxEditor; sourceTree = SOURCE_ROOT; };
-		3E7B1C4A5D6E7F8091A2B502 /* PluginDocumentFormats */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocumentFormats; path = Packages/PluginDocumentFormats; sourceTree = SOURCE_ROOT; };
-		3E7B1C4A5D6E7F8091A2B402 /* PluginMarkdownReader */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginMarkdownReader; path = Packages/PluginMarkdownReader; sourceTree = SOURCE_ROOT; };
-		9A1B2C3D4E5F60718293A403 /* PluginImageStudio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginImageStudio; path = Packages/PluginImageStudio; sourceTree = SOURCE_ROOT; };
+		3E7B1C4A5D6E7F8091A2B302 /* PluginDocxEditor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocxEditor; path = Packages/LumiPluginDocxEditor; sourceTree = SOURCE_ROOT; };
+		3E7B1C4A5D6E7F8091A2B502 /* PluginDocumentFormats */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginDocumentFormats; path = Packages/LumiPluginDocumentFormats; sourceTree = SOURCE_ROOT; };
+		3E7B1C4A5D6E7F8091A2B402 /* PluginMarkdownReader */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginMarkdownReader; path = Packages/LumiPluginMarkdownReader; sourceTree = SOURCE_ROOT; };
+		9A1B2C3D4E5F60718293A403 /* PluginImageStudio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginImageStudio; path = Packages/LumiPluginImageStudio; sourceTree = SOURCE_ROOT; };
 		00354EB27EE4AC34C94391A1 /* QuillApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillApp.swift; sourceTree = "<group>"; };
 		04F6AF829A98FFAF565A48CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		0B09C32A6E35B4B968628ABE /* PluginChatEmptyState */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginChatEmptyState; path = Packages/PluginChatEmptyState; sourceTree = SOURCE_ROOT; };
-		0DCEC85DB4D9DC431D443BFD /* ProviderLegacyData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProviderLegacyData; path = Packages/ProviderLegacyData; sourceTree = SOURCE_ROOT; };
+		0B09C32A6E35B4B968628ABE /* PluginChatEmptyState */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginChatEmptyState; path = Packages/LumiPluginChatEmptyState; sourceTree = SOURCE_ROOT; };
+		0DCEC85DB4D9DC431D443BFD /* ProviderLegacyData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProviderLegacyData; path = Packages/LumiProviderLegacyData; sourceTree = SOURCE_ROOT; };
 		1B897C699A5BBD58C41CE2D3 /* QuillHostManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillHostManifestTests.swift; sourceTree = "<group>"; };
 		27BA628D354F4A4FA0781061 /* QuillUITestHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuillUITestHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		3014753AD2DD0350A4D19D34 /* ProviderExternalFile */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProviderExternalFile; path = Packages/ProviderExternalFile; sourceTree = SOURCE_ROOT; };
+		3014753AD2DD0350A4D19D34 /* ProviderExternalFile */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProviderExternalFile; path = Packages/LumiProviderExternalFile; sourceTree = SOURCE_ROOT; };
 		33C33B8D90A10089ECEE6775 /* LaunchBudgetGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchBudgetGateTests.swift; sourceTree = "<group>"; };
-		467A6EE6826B8FC18FA16B5B /* PluginRootView */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginRootView; path = Packages/PluginRootView; sourceTree = SOURCE_ROOT; };
+		467A6EE6826B8FC18FA16B5B /* PluginRootView */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginRootView; path = Packages/QuillPluginRootView; sourceTree = SOURCE_ROOT; };
 		4F23848F894CB4A4ADF2AFA8 /* QuillKernelTestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillKernelTestCase.swift; sourceTree = "<group>"; };
 		5009FFC26A00BF90A968E5ED /* QuillTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuillTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		56B4D15D87DC567863A80F43 /* PluginCodeEditorHost */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginCodeEditorHost; path = Packages/PluginCodeEditorHost; sourceTree = SOURCE_ROOT; };
+		56B4D15D87DC567863A80F43 /* PluginCodeEditorHost */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PluginCodeEditorHost; path = Packages/LumiPluginCodeEditorHost; sourceTree = SOURCE_ROOT; };
 		743268E9FFC949699070457B /* Quill.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Quill.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7AB64E8D74985247E15AF3A4 /* QuillChatSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillChatSuggestions.swift; sourceTree = "<group>"; };
-		7FFBB2ADADFAB350934CE2CC /* ProviderWebServer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProviderWebServer; path = Packages/ProviderWebServer; sourceTree = SOURCE_ROOT; };
+		7FFBB2ADADFAB350934CE2CC /* ProviderWebServer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProviderWebServer; path = Packages/LumiProviderWebServer; sourceTree = SOURCE_ROOT; };
 		8FEE96F3E211370912C2A1E8 /* launch-baseline.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "launch-baseline.json"; sourceTree = "<group>"; };
 		92917E632FA9BCCF6B5B80FF /* QuillHostManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuillHostManifest.swift; sourceTree = "<group>"; };
 		97F1B86CFA166C990C747669 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -915,10 +915,10 @@
 			mainGroup = B4B0B563D1D5EA22662F37A4;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				3E7B1C4A5D6E7F8091A2B303 /* XCLocalSwiftPackageReference "Packages/PluginDocxEditor" */,
-				3E7B1C4A5D6E7F8091A2B503 /* XCLocalSwiftPackageReference "Packages/PluginDocumentFormats" */,
-				3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/PluginMarkdownReader" */,
-				9A1B2C3D4E5F60718293A404 /* XCLocalSwiftPackageReference "Packages/PluginImageStudio" */,
+				3E7B1C4A5D6E7F8091A2B303 /* XCLocalSwiftPackageReference "Packages/LumiPluginDocxEditor" */,
+				3E7B1C4A5D6E7F8091A2B503 /* XCLocalSwiftPackageReference "Packages/LumiPluginDocumentFormats" */,
+				3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/LumiPluginMarkdownReader" */,
+				9A1B2C3D4E5F60718293A404 /* XCLocalSwiftPackageReference "Packages/LumiPluginImageStudio" */,
 				5799523B16BC9C2F30428281 /* XCRemoteSwiftPackageReference "LumiChat" */,
 				8E6345390FD74D908AD28548 /* XCRemoteSwiftPackageReference "LumiFactory" */,
 				2C5D083E25689F66E2871F7E /* XCRemoteSwiftPackageReference "LumiKernel" */,
@@ -965,12 +965,12 @@
 				AA17D93923245A260D4F9C34 /* XCRemoteSwiftPackageReference "LumiProviderToolManager" */,
 				09B23FBF4B193B0147AC00CB /* XCRemoteSwiftPackageReference "LumiProviders" */,
 				FF7F9549683615AF0C082B28 /* XCRemoteSwiftPackageReference "Sparkle" */,
-				A2FEBE941494CCD1DDAA6603 /* XCLocalSwiftPackageReference "Packages/PluginChatEmptyState" */,
-				9D42B09B794A8DA0A3C5B744 /* XCLocalSwiftPackageReference "Packages/PluginCodeEditorHost" */,
-				D9C6F0CCABCBF068D72CBCE8 /* XCLocalSwiftPackageReference "Packages/PluginRootView" */,
-				FB151A0D4E9D80E859930C79 /* XCLocalSwiftPackageReference "Packages/ProviderExternalFile" */,
-				5A0475AB130972B3717B5327 /* XCLocalSwiftPackageReference "Packages/ProviderLegacyData" */,
-				7231C18825D848D98F37BB87 /* XCLocalSwiftPackageReference "Packages/ProviderWebServer" */,
+				A2FEBE941494CCD1DDAA6603 /* XCLocalSwiftPackageReference "Packages/LumiPluginChatEmptyState" */,
+				9D42B09B794A8DA0A3C5B744 /* XCLocalSwiftPackageReference "Packages/LumiPluginCodeEditorHost" */,
+				D9C6F0CCABCBF068D72CBCE8 /* XCLocalSwiftPackageReference "Packages/QuillPluginRootView" */,
+				FB151A0D4E9D80E859930C79 /* XCLocalSwiftPackageReference "Packages/LumiProviderExternalFile" */,
+				5A0475AB130972B3717B5327 /* XCLocalSwiftPackageReference "Packages/LumiProviderLegacyData" */,
+				7231C18825D848D98F37BB87 /* XCLocalSwiftPackageReference "Packages/LumiProviderWebServer" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7D59578DA7E79F39E8B93F33 /* Products */;
@@ -1441,45 +1441,45 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		3E7B1C4A5D6E7F8091A2B303 /* XCLocalSwiftPackageReference "Packages/PluginDocxEditor" */ = {
+		3E7B1C4A5D6E7F8091A2B303 /* XCLocalSwiftPackageReference "Packages/LumiPluginDocxEditor" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginDocxEditor;
+			relativePath = Packages/LumiPluginDocxEditor;
 		};
-		3E7B1C4A5D6E7F8091A2B503 /* XCLocalSwiftPackageReference "Packages/PluginDocumentFormats" */ = {
+		3E7B1C4A5D6E7F8091A2B503 /* XCLocalSwiftPackageReference "Packages/LumiPluginDocumentFormats" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginDocumentFormats;
+			relativePath = Packages/LumiPluginDocumentFormats;
 		};
-		3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/PluginMarkdownReader" */ = {
+		3E7B1C4A5D6E7F8091A2B403 /* XCLocalSwiftPackageReference "Packages/LumiPluginMarkdownReader" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginMarkdownReader;
+			relativePath = Packages/LumiPluginMarkdownReader;
 		};
-		9A1B2C3D4E5F60718293A404 /* XCLocalSwiftPackageReference "Packages/PluginImageStudio" */ = {
+		9A1B2C3D4E5F60718293A404 /* XCLocalSwiftPackageReference "Packages/LumiPluginImageStudio" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginImageStudio;
+			relativePath = Packages/LumiPluginImageStudio;
 		};
-		5A0475AB130972B3717B5327 /* XCLocalSwiftPackageReference "Packages/ProviderLegacyData" */ = {
+		5A0475AB130972B3717B5327 /* XCLocalSwiftPackageReference "Packages/LumiProviderLegacyData" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ProviderLegacyData;
+			relativePath = Packages/LumiProviderLegacyData;
 		};
-		7231C18825D848D98F37BB87 /* XCLocalSwiftPackageReference "Packages/ProviderWebServer" */ = {
+		7231C18825D848D98F37BB87 /* XCLocalSwiftPackageReference "Packages/LumiProviderWebServer" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ProviderWebServer;
+			relativePath = Packages/LumiProviderWebServer;
 		};
-		9D42B09B794A8DA0A3C5B744 /* XCLocalSwiftPackageReference "Packages/PluginCodeEditorHost" */ = {
+		9D42B09B794A8DA0A3C5B744 /* XCLocalSwiftPackageReference "Packages/LumiPluginCodeEditorHost" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginCodeEditorHost;
+			relativePath = Packages/LumiPluginCodeEditorHost;
 		};
-		A2FEBE941494CCD1DDAA6603 /* XCLocalSwiftPackageReference "Packages/PluginChatEmptyState" */ = {
+		A2FEBE941494CCD1DDAA6603 /* XCLocalSwiftPackageReference "Packages/LumiPluginChatEmptyState" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginChatEmptyState;
+			relativePath = Packages/LumiPluginChatEmptyState;
 		};
-		D9C6F0CCABCBF068D72CBCE8 /* XCLocalSwiftPackageReference "Packages/PluginRootView" */ = {
+		D9C6F0CCABCBF068D72CBCE8 /* XCLocalSwiftPackageReference "Packages/QuillPluginRootView" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/PluginRootView;
+			relativePath = Packages/QuillPluginRootView;
 		};
-		FB151A0D4E9D80E859930C79 /* XCLocalSwiftPackageReference "Packages/ProviderExternalFile" */ = {
+		FB151A0D4E9D80E859930C79 /* XCLocalSwiftPackageReference "Packages/LumiProviderExternalFile" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ProviderExternalFile;
+			relativePath = Packages/LumiProviderExternalFile;
 		};
 /* End XCLocalSwiftPackageReference section */
 
