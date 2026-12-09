@@ -28,11 +28,11 @@ public final class LSPService: ObservableObject, SuperLog {
     
     // MARK: - Properties
     
-    private var server: LanguageServer?
+    private var server: (any LSPTransport)?
     private var currentURI: String?
     private var currentVersion: Int = 0
     private var projectRootPath: String?
-    private var serverStartTask: Task<LanguageServer?, Never>?
+    private var serverStartTask: Task<(any LSPTransport)?, Never>?
     private var serverStartSignature: String?
     private var lifecycleGeneration: UInt64 = 0
     private var activeBuildServerPath: String?
@@ -54,6 +54,15 @@ public final class LSPService: ObservableObject, SuperLog {
     }
     
     public private(set) var _editorExtensionRegistry: EditorExtensionRegistry?
+
+    /// Test hook: installs a transport without going through server discovery.
+    func installTransportForTests(_ transport: (any LSPTransport)?) {
+        server = transport
+    }
+
+    /// Test hook: exposes the currently installed transport.
+    var installedTransportForTests: (any LSPTransport)? { server }
+
 
     /// 注入编辑器扩展注册中心（由 Host 装配时调用）
     public func configureRegistry(_ registry: EditorExtensionRegistry) {
@@ -99,7 +108,7 @@ public final class LSPService: ObservableObject, SuperLog {
         _ = await ensureServer(for: languageId, projectPath: projectPath)
     }
 
-    private func ensureServer(for languageId: String, projectPath: String) async -> LanguageServer? {
+    private func ensureServer(for languageId: String, projectPath: String) async -> (any LSPTransport)? {
         let requestedBuildServerPath = Self.currentBuildServerPath(for: languageId, projectPath: projectPath)
         let requestedBuildServerKind = Self.currentBuildServerKind(for: languageId, projectPath: projectPath)
         if LSPServerLifecyclePolicy.canReuseExistingServer(
@@ -131,7 +140,7 @@ public final class LSPService: ObservableObject, SuperLog {
         }
 
         let generation = lifecycleGeneration
-        let task = Task<LanguageServer?, Never> { @MainActor [weak self] in
+        let task = Task<(any LSPTransport)?, Never> { @MainActor [weak self] in
             guard let self else { return nil }
             return await self.startServerInternal(
                 for: languageId,
@@ -153,7 +162,7 @@ public final class LSPService: ObservableObject, SuperLog {
         for languageId: String,
         projectPath: String,
         generation: UInt64
-    ) async -> LanguageServer? {
+    ) async -> (any LSPTransport)? {
         // 不在此处调用 projectOpened — 由 EditorPanelService.refreshProjectContext() 统一负责。
         // 这里只检查 build context 是否已就绪（纯 O(1) 读取），避免重复触发 scheme 解析
         // 和 buildServer.json 生成。
@@ -378,7 +387,7 @@ public final class LSPService: ObservableObject, SuperLog {
         }
     }
 
-    private func closeDocumentOnServer(uri: String, server: LanguageServer) async {
+    private func closeDocumentOnServer(uri: String, server: any LSPTransport) async {
         do {
             try await server.closeDocument(uri: uri)
         } catch {
@@ -1152,7 +1161,7 @@ public final class LSPService: ObservableObject, SuperLog {
     // MARK: - Parsing
     
     /// CompletionResponse = TwoTypeOption<[CompletionItem], CompletionList>?
-    private func parseCompletionItems(_ response: CompletionResponse) -> [CompletionItem] {
+    func parseCompletionItems(_ response: CompletionResponse) -> [CompletionItem] {
         guard let response else { return [] }
         switch response {
         case .optionA(let array):
@@ -1165,7 +1174,7 @@ public final class LSPService: ObservableObject, SuperLog {
     /// HoverResponse = Hover?
     /// Hover.contents = ThreeTypeOption<MarkedString, [MarkedString], MarkupContent>
     /// MarkedString = TwoTypeOption<String, LanguageStringPair>
-    private func parseHoverContent(_ hover: Hover?) -> String? {
+    func parseHoverContent(_ hover: Hover?) -> String? {
         guard let hover else { return nil }
         
         switch hover.contents {
@@ -1189,7 +1198,7 @@ public final class LSPService: ObservableObject, SuperLog {
     }
     
     /// DefinitionResponse = ThreeTypeOption<Location, [Location], [LocationLink]>?
-    private func parseDefinitionLocation(_ response: DefinitionResponse) -> Location? {
+    func parseDefinitionLocation(_ response: DefinitionResponse) -> Location? {
         guard let response else { return nil }
         switch response {
         case .optionA(let location):
@@ -1202,7 +1211,7 @@ public final class LSPService: ObservableObject, SuperLog {
         }
     }
 
-    private func describeDefinitionResponse(_ response: DefinitionResponse) -> String {
+    func describeDefinitionResponse(_ response: DefinitionResponse) -> String {
         guard let response else { return "nil" }
         switch response {
         case .optionA(let location):
@@ -1235,7 +1244,7 @@ public final class LSPService: ObservableObject, SuperLog {
         }
     }
     
-    private func readyBuildServerPathForDiagnostics() -> String? {
+    func readyBuildServerPathForDiagnostics() -> String? {
         guard let root = projectRootPath,
               let languageId = activeLanguageId,
               let buildServerPath = Self.currentBuildServerPath(for: languageId, projectPath: root) else {
@@ -1247,7 +1256,7 @@ public final class LSPService: ObservableObject, SuperLog {
         return FileManager.default.fileExists(atPath: compileDatabasePath) ? buildServerPath : nil
     }
 
-    private func handlePublishDiagnostics(_ params: PublishDiagnosticsParams) {
+    func handlePublishDiagnostics(_ params: PublishDiagnosticsParams) {
         guard let currentURI else { return }
         guard params.uri == currentURI else { return }
         if let deadline = diagnosticsStabilizationDeadline,

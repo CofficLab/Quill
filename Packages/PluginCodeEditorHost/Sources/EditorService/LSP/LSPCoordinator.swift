@@ -812,7 +812,8 @@ public struct SemanticTokenMap: Sendable {
     }
 }
 
-private struct SemanticTokenRange {
+/// Invalidated token range produced while applying an incremental semantic-token delta.
+struct SemanticTokenRange {
     public let line: UInt32
     public let char: UInt32
     public let length: UInt32
@@ -848,7 +849,8 @@ public enum SemanticTokenDeltaGuard {
     }
 }
 
-private final class SemanticTokenStorage {
+/// Incremental store for LSP semantic tokens, kept in sync through `SemanticTokensDelta` edits.
+final class SemanticTokenStorage {
     private struct CurrentState {
         let resultId: String?
         let tokenData: [UInt32]
