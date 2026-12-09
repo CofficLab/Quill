@@ -16,16 +16,20 @@ public final class LanguageServer: @unchecked Sendable, SuperLog {
     private(set) var server: InitializingServer
     public var capabilities: ServerCapabilities
     private(set) var pid: pid_t
-    private(set) var rootPath: URL
+    public private(set) var rootPath: URL
     private(set) var openDocuments: [String: Int] = [:]
     private(set) var documentContents: [String: String] = [:]
-    private(set) var semanticTokenMap: SemanticTokenMap?
+    public private(set) var semanticTokenMap: SemanticTokenMap?
     private var eventTask: Task<Void, Never>?
     private let documentStateLock = NSLock()
     public var onPublishDiagnostics: ((PublishDiagnosticsParams) -> Void)?
     public var onProgressUpdate: ((String, LanguageServerProtocol.LSPAny?) -> Void)?
     
-    private init(
+    /// Builds a wrapper around an already-connected server.
+    ///
+    /// Exposed to the module (not just the file) so tests can drive the wrapper
+    /// against a `MockServer` without spawning a language server process.
+    init(
         languageId: String,
         config: LSPConfig.ServerConfig,
         server: InitializingServer,
@@ -625,10 +629,15 @@ public final class LanguageServer: @unchecked Sendable, SuperLog {
     deinit {
         eventTask?.cancel()
     }
+
+    /// Test hook: exposes whether an event-listening task is currently installed.
+    var eventTaskForTests: Task<Void, Never>? { eventTask }
     
     // MARK: - Event Listening
     
-    private func startListeningToEvents() {
+    /// Starts forwarding server notifications to the diagnostic/progress callbacks.
+    /// Internal so tests can drive notifications through a `MockServer`.
+    func startListeningToEvents() {
         eventTask?.cancel()
         eventTask = Task.detached { [weak self] in
             guard let self else { return }
