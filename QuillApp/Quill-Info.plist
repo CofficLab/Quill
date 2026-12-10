@@ -19,6 +19,14 @@
 			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>md</string>
+				<string>markdown</string>
+				<string>mdown</string>
+				<string>mkd</string>
+				<string>mdx</string>
+			</array>
 			<key>CFBundleTypeName</key>
 			<string>Markdown Document</string>
 			<key>CFBundleTypeRole</key>
@@ -29,16 +37,15 @@
 			<array>
 				<string>net.daringfireball.markdown</string>
 			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>md</string>
-				<string>markdown</string>
-				<string>mdown</string>
-				<string>mkd</string>
-				<string>mdx</string>
-			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>txt</string>
+				<string>tex</string>
+				<string>srt</string>
+				<string>vtt</string>
+			</array>
 			<key>CFBundleTypeName</key>
 			<string>Text Document</string>
 			<key>CFBundleTypeRole</key>
@@ -49,15 +56,13 @@
 			<array>
 				<string>public.plain-text</string>
 			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>txt</string>
-				<string>tex</string>
-				<string>srt</string>
-				<string>vtt</string>
-			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>odt</string>
+				<string>fodt</string>
+			</array>
 			<key>CFBundleTypeName</key>
 			<string>OpenDocument Text</string>
 			<key>CFBundleTypeRole</key>
@@ -68,13 +73,13 @@
 			<array>
 				<string>org.oasis-open.opendocument.text</string>
 			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>odt</string>
-				<string>fodt</string>
-			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>html</string>
+				<string>htm</string>
+			</array>
 			<key>CFBundleTypeName</key>
 			<string>HTML Document</string>
 			<key>CFBundleTypeRole</key>
@@ -85,13 +90,12 @@
 			<array>
 				<string>public.html</string>
 			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>html</string>
-				<string>htm</string>
-			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>rtf</string>
+			</array>
 			<key>CFBundleTypeName</key>
 			<string>Rich Text Format Document</string>
 			<key>CFBundleTypeRole</key>
@@ -102,12 +106,12 @@
 			<array>
 				<string>public.rtf</string>
 			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>rtf</string>
-			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>pdf</string>
+			</array>
 			<key>CFBundleTypeName</key>
 			<string>PDF Document</string>
 			<key>CFBundleTypeRole</key>
@@ -117,10 +121,6 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.adobe.pdf</string>
-			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>pdf</string>
 			</array>
 		</dict>
 		<dict>
@@ -138,7 +138,40 @@
 	</array>
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>ar</string>
+		<string>ca</string>
+		<string>cs</string>
+		<string>da</string>
+		<string>de</string>
+		<string>el</string>
 		<string>en</string>
+		<string>es</string>
+		<string>es-419</string>
+		<string>fi</string>
+		<string>fr</string>
+		<string>fr-CA</string>
+		<string>he</string>
+		<string>hi</string>
+		<string>hr</string>
+		<string>hu</string>
+		<string>id</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>ms</string>
+		<string>nb</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>pt-BR</string>
+		<string>pt-PT</string>
+		<string>ro</string>
+		<string>ru</string>
+		<string>sk</string>
+		<string>sv</string>
+		<string>th</string>
+		<string>tr</string>
+		<string>uk</string>
+		<string>vi</string>
 		<string>zh-Hans</string>
 		<string>zh-Hant</string>
 		<string>zh-HK</string>
@@ -146,11 +179,11 @@
 	</array>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>SUFeedURL</key>
 	<string>https://github.com/CofficLab/Quill/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>nmRyCIGhzxX0Xc2y/UrWelxFPlSkT68GPtwq2kQPH1w=</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
 </dict>
 </plist>
